@@ -1,0 +1,43 @@
+{
+  "name": "publishing-platform",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev:setup": "node scripts/dev-setup.ts",
+    "dev": "node scripts/dev.ts",
+    "build": "pnpm --recursive --sort run build",
+    "typecheck": "tsc -p scripts && pnpm --recursive run typecheck",
+    "test": "pnpm --recursive --if-present run test",
+    "api:dev": "pnpm --filter @repo/api run dev",
+    "web:dev": "pnpm --filter @repo/web run dev",
+    "admin:dev": "pnpm --filter @repo/admin run dev",
+    "api:build": "pnpm --filter @repo/api run build",
+    "web:build": "pnpm --filter @repo/web run build",
+    "admin:build": "pnpm --filter @repo/admin run build",
+    "api:test": "pnpm --filter @repo/api run test",
+    "db:generate": "pnpm --filter @repo/shared run db:generate",
+    "db:migrate": "node scripts/db.ts migrate",
+    "db:seed": "node scripts/db.ts seed",
+    "db:import": "node scripts/db.ts import",
+    "db:create-admin": "node scripts/db.ts create-admin",
+    "db:reset": "node scripts/db.ts reset",
+    "prod:db:migrate": "node scripts/db.ts migrate --prod",
+    "prod:db:seed": "node scripts/db.ts seed --prod",
+    "prod:db:import": "node scripts/db.ts import --prod",
+    "prod:db:create-admin": "node scripts/db.ts create-admin --prod",
+    "prod:api:deploy": "node scripts/deploy.ts api",
+    "prod:deploy": "node scripts/deploy.ts all"
+  },
+  "dependencies": {
+    "@repo/shared": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "catalog:"
+  }
+}

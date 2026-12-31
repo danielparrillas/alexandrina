@@ -1,0 +1,31 @@
+# Variables de la API en local. `pnpm dev:setup` copia este archivo a .dev.vars.
+# .dev.vars no se versiona.
+
+# Firma las sesiones del panel. `pnpm dev:setup` genera un valor aleatorio.
+ADMIN_AUTH_SECRET=
+
+# Cliente OAuth de Google (tipo "Aplicación web"). Retorno local:
+# http://localhost:8787/auth/admin/callback/google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Deploy hook del proyecto de Pages del sitio. Lo usa "Publicar sitio".
+# En local puede quedar vacía: la API responde 503 con un mensaje claro.
+CLOUDFLARE_DEPLOY_HOOK_URL=
+
+# URL base de la API y origen permitido del panel.
+API_URL=http://localhost:8787
+ADMIN_ORIGIN=http://localhost:5173
+
+# Token exclusivo con el único permiso "Pages Read", para contar compilaciones.
+# Opcional en local: sin él, el contador responde available: false.
+CLOUDFLARE_API_TOKEN=
+
+# Cuenta de Cloudflare que se consulta para el contador.
+CLOUDFLARE_ACCOUNT_ID=
+
+# Límite mensual de compilaciones de Pages. 500 en el plan gratuito.
+PAGES_BUILD_LIMIT=500
+
+# development o production. En development la API sirve /media/:key.
+ENVIRONMENT=development

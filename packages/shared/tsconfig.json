@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Web Crypto (crypto.randomUUID) existe en Workers, navegadores y Node.
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src", "drizzle.config.ts"]
+}

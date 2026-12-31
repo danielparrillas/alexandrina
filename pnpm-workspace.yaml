@@ -1,0 +1,21 @@
+packages:
+  - packages/*
+  - apps/*
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+catalog:
+  hono: 5.0.7
+  zod: 4.6.7
+  drizzle-orm: 0.45.4
+  typescript: 6.0.3
+
+minimumReleaseAgeExclude:
+  - '@astrojs/internal-helpers@0.14.2'
+  - '@astrojs/runtime@0.1.8'
+  - '@astrojs/vite-plugin-astro@0.1.10'
+  - '@sveltejs/adapter-static@4.0.3'
+  - '@sveltejs/kit@3.7.1'
+  - astro@7.5.6

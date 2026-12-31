@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+.svelte-kit/
+.astro/
+.cloudflare/
+.wrangler/
+
+# Variables y datos de cada instalación
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+.env.deploy
+!.env.deploy.example
+
+# Archivos de clientes: nunca se versionan
+clients/
+
+*.log
+.DS_Store
