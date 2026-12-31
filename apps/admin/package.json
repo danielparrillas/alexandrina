@@ -2,15 +2,22 @@
   "name": "@repo/admin",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
-    "dev": "vite dev --port 5173 --strictPort",
+    "dev": "pnpm --filter @repo/api run client:types && vite dev --port 5173 --strictPort",
     "build": "vite build",
-    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+    "typecheck": "pnpm --filter @repo/api run client:types && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@repo/shared": "workspace:*"
+    "@lucide/svelte": "1.98.0",
+    "@repo/shared": "workspace:*",
+    "hono": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@repo/api": "workspace:*",
     "@sveltejs/adapter-static": "4.0.3",
     "@sveltejs/kit": "3.7.1",
     "@sveltejs/vite-plugin-svelte": "7.4.0",

@@ -5,13 +5,17 @@
   "exports": {
     ".": {
       "types": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./dist/types/apps/api/src/client.d.ts"
     }
   },
   "scripts": {
     "dev": "cf dev",
     "build": "cf build",
-    "typecheck": "cf workers types && tsc --noEmit && tsc --noEmit -p test",
-    "test": "vitest run"
+    "typecheck": "cf workers types && tsc --noEmit && tsc --noEmit -p test && tsc -p tsconfig.client.json",
+    "test": "vitest run",
+    "client:types": "tsc -p tsconfig.client.json"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.32",

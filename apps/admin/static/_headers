@@ -1,0 +1,5 @@
+# Cabeceras de Cloudflare Pages para todo el panel.
+/*
+  X-Robots-Tag: noindex
+  X-Frame-Options: DENY
+  Referrer-Policy: same-origin

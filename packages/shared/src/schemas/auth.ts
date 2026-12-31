@@ -36,4 +36,4 @@ export const API_ERROR_CODES = [
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
-export type ApiErrorBody = { error: { code: ApiErrorCode; message: string } };
+export type ApiErrorBody = { error: { code: ApiErrorCode; message: string; details?: unknown } };

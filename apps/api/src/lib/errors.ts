@@ -26,7 +26,7 @@ export function apiError(
 }
 
 export function errorResponse(c: Context, error: ApiException): Response {
-  const body: ApiErrorBody & { error: { details?: unknown } } = {
+  const body: ApiErrorBody = {
     error: { code: error.code, message: error.message },
   };
   if (error.details !== undefined) body.error.details = error.details;
