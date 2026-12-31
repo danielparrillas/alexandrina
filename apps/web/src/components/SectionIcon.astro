@@ -1,0 +1,14 @@
+---
+import { sectionIconSchema } from '@repo/shared/icons';
+import { SECTION_ICON_SVGS } from '../lib/section-icons.ts';
+
+type Props = { icon: string };
+
+// La API solo guarda iconos permitidos; uno desconocido hace fallar la compilación.
+// El SVG es decorativo: el nombre de la sección ya está en el texto.
+const svg = SECTION_ICON_SVGS[sectionIconSchema.parse(Astro.props.icon)]
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace('<svg', '<svg aria-hidden="true" focusable="false"');
+---
+
+<span class="section-icon" set:html={svg} />

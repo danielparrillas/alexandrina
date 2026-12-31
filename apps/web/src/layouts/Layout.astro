@@ -1,0 +1,148 @@
+---
+import type { Locale } from '@repo/shared/locales';
+import '../styles/global.css';
+import { themeVariables } from '../lib/colors.ts';
+import {
+  absoluteUrl,
+  homePath,
+  localeName,
+  localized,
+  mediaUrl,
+  sectionPath,
+  t,
+  type PageLanguages,
+  type SiteData,
+} from '../lib/site.ts';
+
+type Props = {
+  site: SiteData;
+  locale: Locale;
+  /** Título propio de la página; sin él se usa el nombre del sitio. */
+  title?: string;
+  description?: string;
+  /** Dirección canónica. `null` en la página 404, que no se indexa. */
+  path: string | null;
+  languages: PageLanguages;
+  image?: string;
+  type?: 'website' | 'article';
+};
+
+const { site, locale, title, description, path, languages, image, type = 'website' } = Astro.props;
+const { settings } = site;
+const text = t(locale);
+
+const siteName = localized(site, settings.siteName, locale) ?? '';
+const pageTitle = title ? `${title} · ${siteName}` : siteName;
+const pageDescription = description ?? localized(site, settings.description, locale) ?? '';
+const multilingual = site.locales.length > 1;
+const canonical = path === null ? undefined : absoluteUrl(path);
+const hreflang = multilingual && path !== null ? languages.translations : [];
+const xDefault = hreflang.find((link) => link.locale === site.defaultLocale);
+const ogImageKey = image ?? settings.ogImage;
+const sections = site.sections[locale] ?? [];
+const footerText = localized(site, settings.footerText, locale);
+const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: settings.timeZone }).format(new Date());
+const holder = settings.copyrightHolder ?? siteName;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    {path === null && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {hreflang.map((link) => <link rel="alternate" hreflang={link.locale} href={absoluteUrl(link.path)} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={absoluteUrl(xDefault.path)} />}
+    {settings.favicon && <link rel="icon" href={mediaUrl(settings.favicon)} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:locale" content={locale} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImageKey && <meta property="og:image" content={mediaUrl(ogImageKey)} />}
+    <meta name="twitter:card" content={ogImageKey ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body style={themeVariables(settings.colorPrimary, settings.colorAccent)}>
+    <a class="skip-link" href="#main">{text.nav.skipToContent}</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={homePath(site, locale)}>
+          {settings.logo ? <img src={mediaUrl(settings.logo)} alt={siteName} /> : <span>{siteName}</span>}
+        </a>
+        {
+          sections.length > 0 && (
+            <nav class="main-nav" aria-label={text.nav.sections}>
+              <ul>
+                {sections.map((section) => (
+                  <li>
+                    <a href={sectionPath(site, locale, section.slug)}>{section.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+        {
+          multilingual && (
+            <nav class="languages" aria-label={text.nav.languageSwitcher}>
+              <ul>
+                {languages.switcher.map((link) =>
+                  link.locale === locale ? (
+                    <li>
+                      <a href={link.path} lang={link.locale} hreflang={link.locale} aria-current="page">
+                        {localeName(link.locale)}
+                        <span class="visually-hidden"> ({text.nav.currentLanguage})</span>
+                      </a>
+                    </li>
+                  ) : (
+                    <li>
+                      <a href={link.path} lang={link.locale} hreflang={link.locale}>
+                        {localeName(link.locale)}
+                      </a>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </nav>
+          )
+        }
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        {footerText && <p class="footer-text">{footerText}</p>}
+        {
+          settings.contactEmail && (
+            <p>
+              <span class="footer-label">{text.footer.contact}:</span>{' '}
+              <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>
+            </p>
+          )
+        }
+        {
+          settings.socialLinks.length > 0 && (
+            <nav aria-label={text.footer.social}>
+              <ul class="social">
+                {settings.socialLinks.map((link) => (
+                  <li>
+                    <a href={link.url} rel="me noopener">
+                      {link.network}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+        <p class="copyright">{text.footer.copyright(year, holder)}</p>
+      </div>
+    </footer>
+  </body>
+</html>

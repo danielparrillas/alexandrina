@@ -2,15 +2,32 @@ import type { Messages } from './index.ts';
 
 export const en: Messages = {
   nav: {
-    languageSwitcher: 'Language',
     skipToContent: 'Skip to content',
+    home: 'Home',
+    sections: 'Sections',
+    languageSwitcher: 'Language',
+    currentLanguage: 'current language',
   },
   home: {
     sections: 'Sections',
     latestPosts: 'Latest posts',
+    noPosts: 'There are no posts yet.',
   },
   section: {
     empty: 'There are no posts in this section yet.',
+    posts: 'Posts',
+  },
+  post: {
+    publishedOn: (date) => `Published on ${date}`,
+    updatedOn: (date) => `Updated on ${date}`,
+    by: (author) => `By ${author}`,
+    backToSection: (section) => `Back to ${section}`,
+    videoFallbackTitle: 'YouTube video',
+  },
+  footer: {
+    contact: 'Contact',
+    social: 'Social media',
+    copyright: (year, holder) => `© ${year} ${holder}`,
   },
   notFound: {
     title: 'Page not found',

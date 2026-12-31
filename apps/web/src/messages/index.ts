@@ -8,15 +8,32 @@ import { es } from './es.ts';
  */
 export type Messages = {
   nav: {
-    languageSwitcher: string;
     skipToContent: string;
+    home: string;
+    sections: string;
+    languageSwitcher: string;
+    currentLanguage: string;
   };
   home: {
     sections: string;
     latestPosts: string;
+    noPosts: string;
   };
   section: {
     empty: string;
+    posts: string;
+  };
+  post: {
+    publishedOn: (date: string) => string;
+    updatedOn: (date: string) => string;
+    by: (author: string) => string;
+    backToSection: (section: string) => string;
+    videoFallbackTitle: string;
+  };
+  footer: {
+    contact: string;
+    social: string;
+    copyright: (year: string, holder: string) => string;
   };
   notFound: {
     title: string;

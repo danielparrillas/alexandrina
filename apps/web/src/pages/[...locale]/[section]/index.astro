@@ -1,0 +1,60 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PostCard from '../../../components/PostCard.astro';
+import SectionIcon from '../../../components/SectionIcon.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { isLocale } from '@repo/shared/locales';
+import { findSection, loadSite, localeFromParam, localeParam, pageLanguages, sectionPath, t } from '../../../lib/site.ts';
+
+export const getStaticPaths = (async () => {
+  const site = await loadSite();
+  return site.locales.flatMap((locale) =>
+    (site.sections[locale] ?? []).map((section) => ({
+      params: { locale: localeParam(site, locale), section: section.slug },
+      props: { key: section.key },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const site = await loadSite();
+const locale = localeFromParam(site, Astro.params.locale);
+const text = t(locale);
+const section = findSection(site, locale, Astro.props.key);
+if (!section) throw new Error(`Sección desconocida: ${Astro.props.key}`);
+
+const posts = (site.posts[locale] ?? []).filter((post) => post.section.key === section.key);
+const path = sectionPath(site, locale, section.slug);
+const translations = [
+  { locale, path },
+  ...Object.entries(section.alternates).flatMap(([code, slug]) =>
+    isLocale(code) && site.locales.includes(code) ? [{ locale: code, path: sectionPath(site, code, slug) }] : [],
+  ),
+];
+const languages = pageLanguages(site, translations, () => path);
+---
+
+<Layout site={site} locale={locale} title={section.name} description={section.description} path={path} languages={languages}>
+  <section class="page-head">
+    <div class="container section-head">
+      <SectionIcon icon={section.icon} />
+      <div>
+        <h1>{section.name}</h1>
+        <p>{section.description}</p>
+      </div>
+    </div>
+  </section>
+  <section class="container block" aria-labelledby="posts-title">
+    <h2 id="posts-title" class="visually-hidden">{text.section.posts}</h2>
+    {
+      posts.length > 0 ? (
+        <div class="post-grid">
+          {posts.map((post) => (
+            <PostCard site={site} locale={locale} post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">{text.section.empty}</p>
+      )
+    }
+  </section>
+</Layout>

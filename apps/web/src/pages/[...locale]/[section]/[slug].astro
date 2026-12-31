@@ -1,0 +1,102 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { renderMarkdown } from '@repo/shared/markdown';
+import Layout from '../../../layouts/Layout.astro';
+import {
+  findSection,
+  formatDate,
+  loadSite,
+  localeFromParam,
+  localeParam,
+  mediaBase,
+  mediaUrl,
+  pageLanguages,
+  postPath,
+  sectionPath,
+  t,
+  type PageLink,
+} from '../../../lib/site.ts';
+import { isLocale } from '@repo/shared/locales';
+
+export const getStaticPaths = (async () => {
+  const site = await loadSite();
+  return site.locales.flatMap((locale) =>
+    (site.posts[locale] ?? []).map((post) => ({
+      params: { locale: localeParam(site, locale), section: post.section.slug, slug: post.slug },
+      props: { id: post.id },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const site = await loadSite();
+const locale = localeFromParam(site, Astro.params.locale);
+const text = t(locale);
+const post = site.posts[locale]?.find((item) => item.id === Astro.props.id);
+if (!post) throw new Error(`Post desconocido: ${Astro.props.id}`);
+const section = findSection(site, locale, post.section.key);
+
+const path = postPath(site, locale, post.section.slug, post.slug);
+// Solo traducciones publicadas en idiomas activos; si falta, el selector lleva a la sección.
+const translations: PageLink[] = [
+  { locale, path },
+  ...post.alternates.flatMap((alternate) =>
+    isLocale(alternate.locale) && site.locales.includes(alternate.locale)
+      ? [{ locale: alternate.locale, path: postPath(site, alternate.locale, alternate.sectionSlug, alternate.slug) }]
+      : [],
+  ),
+];
+const languages = pageLanguages(site, translations, (code) => {
+  const target = findSection(site, code, post.section.key);
+  return target ? sectionPath(site, code, target.slug) : path;
+});
+
+const html = renderMarkdown(post.content, { mediaUrl: mediaBase, videoFallbackTitle: text.post.videoFallbackTitle });
+const updated = post.publishedAt && post.updatedAt.slice(0, 10) > post.publishedAt.slice(0, 10) ? post.updatedAt : undefined;
+---
+
+<Layout
+  site={site}
+  locale={locale}
+  title={post.title}
+  description={post.excerpt ?? undefined}
+  path={path}
+  languages={languages}
+  image={post.coverImage ?? undefined}
+  type="article"
+>
+  <article class="container post">
+    <header class="post-header">
+      {section && (
+        <p class="post-section">
+          <a href={sectionPath(site, locale, section.slug)}>{section.name}</a>
+        </p>
+      )}
+      <h1>{post.title}</h1>
+      <p class="post-meta">
+        {post.publishedAt && <time datetime={post.publishedAt}>{text.post.publishedOn(formatDate(site, locale, post.publishedAt))}</time>}
+        {updated && (
+          <>
+            {' · '}
+            <time datetime={updated}>{text.post.updatedOn(formatDate(site, locale, updated))}</time>
+          </>
+        )}
+        {post.author && (
+          <>
+            {' · '}
+            <span>{text.post.by(post.author)}</span>
+          </>
+        )}
+      </p>
+      {post.excerpt && <p class="post-excerpt">{post.excerpt}</p>}
+    </header>
+    {post.coverImage && (
+      <img class="post-cover" src={mediaUrl(post.coverImage)} alt={post.coverAlt ?? ''} decoding="async" />
+    )}
+    <div class="prose" set:html={html} />
+    {section && (
+      <p class="back">
+        <a href={sectionPath(site, locale, section.slug)}>{text.post.backToSection(section.name)}</a>
+      </p>
+    )}
+  </article>
+</Layout>

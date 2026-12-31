@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import { homePath, loadSite, localeFromParam, localeParam, pageLanguages, t } from '../../lib/site.ts';
+
+// Una 404 por idioma: `404.html` y `en/404.html`. Pages usa la más cercana.
+export const getStaticPaths = (async () => {
+  const site = await loadSite();
+  return site.locales.map((locale) => ({ params: { locale: localeParam(site, locale) } }));
+}) satisfies GetStaticPaths;
+
+const site = await loadSite();
+const locale = localeFromParam(site, Astro.params.locale);
+const text = t(locale);
+const languages = pageLanguages(site, [], (code) => homePath(site, code));
+---
+
+<Layout site={site} locale={locale} title={text.notFound.title} path={null} languages={languages}>
+  <section class="container block not-found">
+    <h1>{text.notFound.title}</h1>
+    <p>{text.notFound.body}</p>
+    <p><a href={homePath(site, locale)}>{text.notFound.backHome}</a></p>
+  </section>
+</Layout>

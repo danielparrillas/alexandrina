@@ -1,0 +1,88 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PostCard from '../../components/PostCard.astro';
+import SectionIcon from '../../components/SectionIcon.astro';
+import Layout from '../../layouts/Layout.astro';
+import {
+  homePath,
+  loadSite,
+  localeFromParam,
+  localeParam,
+  localized,
+  pageLanguages,
+  sectionNumber,
+  sectionPath,
+  t,
+} from '../../lib/site.ts';
+
+export const getStaticPaths = (async () => {
+  const site = await loadSite();
+  return site.locales.map((locale) => ({ params: { locale: localeParam(site, locale) } }));
+}) satisfies GetStaticPaths;
+
+const site = await loadSite();
+const locale = localeFromParam(site, Astro.params.locale);
+const text = t(locale);
+const { settings } = site;
+
+const siteName = localized(site, settings.siteName, locale);
+const tagline = localized(site, settings.tagline, locale);
+const badge = localized(site, settings.badge, locale);
+const sections = site.sections[locale] ?? [];
+const latest = (site.posts[locale] ?? []).slice(0, settings.latestPostsCount);
+const path = homePath(site, locale);
+const languages = pageLanguages(
+  site,
+  site.locales.map((code) => ({ locale: code, path: homePath(site, code) })),
+  (code) => homePath(site, code),
+);
+---
+
+<Layout site={site} locale={locale} path={path} languages={languages}>
+  <section class="hero">
+    <div class="container">
+      {badge && <p class="badge">{badge}</p>}
+      <h1>{siteName}</h1>
+      {tagline && <p class="tagline">{tagline}</p>}
+    </div>
+  </section>
+
+  {
+    settings.showSections && sections.length > 0 && (
+      <section class="container block" aria-labelledby="sections-title">
+        <h2 id="sections-title">{text.home.sections}</h2>
+        <ol class="section-grid">
+          {sections.map((section, index) => (
+            <li class="section-card">
+              <span class="section-number" aria-hidden="true">
+                {sectionNumber(index)}
+              </span>
+              <SectionIcon icon={section.icon} />
+              <div>
+                <h3>
+                  <a href={sectionPath(site, locale, section.slug)}>{section.name}</a>
+                </h3>
+                <p>{section.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  <section class="container block" aria-labelledby="latest-title">
+    <h2 id="latest-title">{text.home.latestPosts}</h2>
+    {
+      latest.length > 0 ? (
+        <div class="post-grid">
+          {latest.map((post) => (
+            <PostCard site={site} locale={locale} post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">{text.home.noPosts}</p>
+      )
+    }
+  </section>
+</Layout>
