@@ -42,3 +42,6 @@ export const sectionInputSchema = z.object({
 });
 
 export type SectionInput = z.output<typeof sectionInputSchema>;
+
+/** Editar una sección: la `key` no cambia, porque identifica la sección al importar. */
+export const sectionUpdateSchema = sectionInputSchema.omit({ key: true });

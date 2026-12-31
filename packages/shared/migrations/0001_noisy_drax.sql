@@ -1,0 +1,1 @@
+ALTER TABLE `site_state` ADD `builds_synced_at` integer;

@@ -15,6 +15,7 @@ build/
 !.env.example
 .env.deploy
 !.env.deploy.example
+!.env.secrets.example
 
 # Archivos de clientes: nunca se versionan
 clients/

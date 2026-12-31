@@ -1,5 +1,10 @@
 import { sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { MEDIA_KINDS } from '../schemas/media.ts';
+import { POST_STATUSES } from '../schemas/posts.ts';
+import { ADMIN_ROLES } from '../schemas/users.ts';
+
+export { ADMIN_ROLES, MEDIA_KINDS, POST_STATUSES };
 
 const id = () =>
   text('id')
@@ -22,9 +27,6 @@ const updatedAt = () =>
 // ---------------------------------------------------------------------------
 // Autenticación (Better Auth). Los nombres de propiedades son los que espera.
 // ---------------------------------------------------------------------------
-
-export const ADMIN_ROLES = ['ADMIN', 'EDITOR'] as const;
-export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 export const adminUsers = sqliteTable('admin_users', {
   id: id(),
@@ -140,9 +142,6 @@ export const posts = sqliteTable(
   (table) => [index('posts_section_id_idx').on(table.sectionId)],
 );
 
-export const POST_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
-export type PostStatus = (typeof POST_STATUSES)[number];
-
 export const postTranslations = sqliteTable(
   'post_translations',
   {
@@ -181,9 +180,6 @@ export const siteSettings = sqliteTable('site_settings', {
   updatedBy: text('updated_by').references(() => adminUsers.id),
 });
 
-export const MEDIA_KINDS = ['IMAGE', 'DOCUMENT'] as const;
-export type MediaKind = (typeof MEDIA_KINDS)[number];
-
 export const media = sqliteTable('media', {
   id: id(),
   key: text('key').notNull().unique(),
@@ -217,6 +213,8 @@ export const siteState = sqliteTable('site_state', {
   lastChangedAt: timestamp('last_changed_at'),
   lastPublishedAt: timestamp('last_published_at'),
   lastPublishedBy: text('last_published_by').references(() => adminUsers.id),
+  /** Última sincronización del contador de compilaciones (no se repite antes de 30 s). */
+  buildsSyncedAt: timestamp('builds_synced_at'),
 });
 
 /** ID fijo de las tablas de una sola fila (`site_settings`, `site_state`). */

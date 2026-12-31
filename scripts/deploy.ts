@@ -5,9 +5,10 @@
  * Pregunta una sola vez y se detiene al primer error.
  */
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { applyMigrations, describeTarget, runCf, type Target } from './lib/cf.ts';
 import { confirmProd, fail, positionals, run } from './lib/cli.ts';
-import { readDeployEnv, ROOT } from './lib/deploy-env.ts';
+import { DEPLOY_SECRETS_FILE, readDeployEnv, ROOT } from './lib/deploy-env.ts';
 
 function pnpmStep(script: string): void {
   console.log(`\n→ pnpm ${script}`);
@@ -18,7 +19,12 @@ function pnpmStep(script: string): void {
 
 async function deployApi(target: Target): Promise<void> {
   console.log('\n→ Desplegando la API');
-  await runCf(['deploy'], target, { capture: false });
+  // Los secretos viajan con la versión. Sin el archivo, la versión conserva los ya cargados.
+  const secrets = existsSync(DEPLOY_SECRETS_FILE) ? ['--secrets-file', DEPLOY_SECRETS_FILE] : [];
+  if (secrets.length === 0) {
+    console.log('  (sin .env.secrets: se conservan los secretos ya cargados; el primer despliegue los necesita)');
+  }
+  await runCf(['deploy', ...secrets], target, { capture: false });
   console.log('✔ API desplegada.');
 }
 
@@ -31,6 +37,7 @@ run(async () => {
   await confirmProd([
     ...describeTarget(target),
     `Worker: ${deploy.API_WORKER_NAME} (https://${deploy.API_DOMAIN})`,
+    `Secretos: ${existsSync(DEPLOY_SECRETS_FILE) ? 'se suben desde .env.secrets' : 'sin cambios'}`,
     mode === 'all'
       ? 'Acción: typecheck, test, migraciones remotas y despliegue de la API'
       : 'Acción: desplegar la API',

@@ -8,6 +8,9 @@ export const ROOT = fileURLToPath(new URL('../../', import.meta.url).href);
 
 export const DEPLOY_ENV_FILE = fileURLToPath(new URL('../../.env.deploy', import.meta.url).href);
 
+/** Secretos de producción, que se suben con la API en `prod:api:deploy`. */
+export const DEPLOY_SECRETS_FILE = fileURLToPath(new URL('../../.env.secrets', import.meta.url).href);
+
 /**
  * Identificadores de la base y el bucket simulados en local. No corresponden a
  * ningún recurso real: solo nombran el estado guardado en `apps/api/.cloudflare/`.
@@ -33,6 +36,8 @@ const deployEnvSchema = z.object({
   MEDIA_DOMAIN: domain,
   WEB_DOMAIN: domain,
   ADMIN_DOMAIN: domain,
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  PAGES_BUILD_LIMIT: z.coerce.number().int().positive().default(500),
 });
 
 export type DeployEnv = z.output<typeof deployEnvSchema>;
