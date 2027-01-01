@@ -6,8 +6,6 @@
   import FileText from '@lucide/svelte/icons/file-text';
   import ImageIcon from '@lucide/svelte/icons/image';
   import Italic from '@lucide/svelte/icons/italic';
-  import Maximize2 from '@lucide/svelte/icons/maximize-2';
-  import Minimize2 from '@lucide/svelte/icons/minimize-2';
   import LinkIcon from '@lucide/svelte/icons/link';
   import List from '@lucide/svelte/icons/list';
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
@@ -41,7 +39,7 @@
   } from 'prosemirror-tables';
   import 'prosemirror-tables/style/tables.css';
   import 'prosemirror-view/style/prosemirror.css';
-  import { tick, untrack } from 'svelte';
+  import { untrack } from 'svelte';
   import {
     baseKeys,
     type BlockKind,
@@ -83,6 +81,7 @@
     onchange,
     onpickmedia,
     invalid = false,
+    page = false,
   }: {
     id: string;
     value: string;
@@ -92,6 +91,8 @@
     /** Abre la biblioteca; lo elegido vuelve con `insertImage` o `insertDocument`. */
     onpickmedia: (kind: 'IMAGE' | 'DOCUMENT') => void;
     invalid?: boolean;
+    /** Hoja centrada y alta, para el editor a pantalla completa. */
+    page?: boolean;
   } = $props();
 
   const uid = $props.id();
@@ -105,9 +106,6 @@
   let visual = $state(false);
   let blocked = $state(false);
   let preview = $state(false);
-  // Expandido, el editor ocupa toda la ventana, como una hoja de un procesador de texto.
-  let expanded = $state(false);
-  let expandButton: HTMLButtonElement | undefined = $state();
 
   let host: HTMLDivElement | undefined = $state();
   let source: MarkdownSource | undefined = $state();
@@ -392,20 +390,10 @@
     if (visual) view?.focus();
   }
 
-  async function toggleExpanded() {
-    expanded = !expanded;
-    await tick();
-    // Al expandir se sigue escribiendo; al reducir, el foco vuelve al botón.
-    if (expanded) focusEditor();
-    else expandButton?.focus();
-  }
-
-  function onExpandedKeydown(event: KeyboardEvent) {
-    // Sin mirar defaultPrevented: ProseMirror también usa Escape (selecciona el bloque padre).
-    if (expanded && event.key === 'Escape') {
-      event.preventDefault();
-      toggleExpanded();
-    }
+  /** Pone el cursor en el editor (visual o Markdown), p. ej. al abrirlo a pantalla completa. */
+  export function focus() {
+    if (visual) view?.focus();
+    else document.getElementById(id)?.focus();
   }
 
   const previewHtml = $derived(
@@ -421,8 +409,7 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class={{ field: true, expanded }} data-editor-expanded={expanded || undefined} onkeydown={onExpandedKeydown}>
+<div class={{ field: true, page }}>
   <div class="row head">
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <label id={labelId} for={visual ? undefined : id} class="grow" onclick={focusEditor}>{i18n.t.posts.fields.content}</label>
@@ -500,19 +487,6 @@
           {preview ? i18n.t.posts.write : i18n.t.posts.preview}
         </button>
       {/if}
-      <span class="sep" aria-hidden="true"></span>
-      <button
-        bind:this={expandButton}
-        type="button"
-        class="tool"
-        aria-pressed={expanded}
-        aria-label={expanded ? i18n.t.posts.editor.collapse : i18n.t.posts.editor.expand}
-        title={expanded ? i18n.t.posts.editor.shortcut(i18n.t.posts.editor.collapse, 'Esc') : i18n.t.posts.editor.expand}
-        onmousedown={(event) => event.preventDefault()}
-        onclick={toggleExpanded}
-      >
-        {#if expanded}<Minimize2 size={16} />{:else}<Maximize2 size={16} />{/if}
-      </button>
     </div>
 
     {#if visual && image}
@@ -639,8 +613,6 @@
     onkeydown={(event) => {
       if (event.key === 'Enter' || event.key === 'Escape') {
         event.preventDefault();
-        // Escape aquí solo vuelve al texto: no reduce el editor expandido.
-        event.stopPropagation();
         view?.focus();
       }
     }}
@@ -680,53 +652,40 @@
     color: var(--primary-text);
     font-weight: 600;
   }
-  /* Expandido: cubre la ventana y el texto queda en una hoja centrada, con la
-     barra de formato pegada arriba. La página de fondo no se desplaza. */
-  .expanded {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
+  /* Modo hoja (editor a pantalla completa): el texto en una hoja centrada, con
+     la barra de formato pegada arriba del área que se desplaza. */
+  .page {
     margin: 0;
-    padding: 0 1.5rem 2rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--bg);
   }
-  :global(html:has([data-editor-expanded])) {
-    overflow: hidden;
-  }
-  .expanded > :global(*) {
+  .page > :global(*) {
     max-width: 900px;
     margin-inline: auto;
   }
-  .expanded .box {
-    box-shadow: var(--shadow);
-  }
-  .expanded .head {
+  .page .head {
     padding-top: 1rem;
   }
-  .expanded .toolbar {
+  .page .box {
+    box-shadow: var(--shadow);
+  }
+  .page .toolbar {
     top: 0;
   }
-  .expanded .preview,
-  .expanded .visual :global(.pm-content),
-  .expanded :global(.layer) {
-    min-height: calc(100dvh - 9rem);
+  .page .preview,
+  .page .visual :global(.pm-content),
+  .page :global(.layer) {
+    min-height: calc(100dvh - 12rem);
   }
-  .expanded .preview,
-  .expanded .visual :global(.pm-content) {
+  .page .preview,
+  .page .visual :global(.pm-content) {
     padding: 2.5rem 3rem;
     font-size: 1.05rem;
   }
   @media (max-width: 640px) {
-    .expanded {
-      padding: 0 0.5rem 1rem;
-    }
-    .expanded .head {
+    .page .head {
       padding-top: 0.5rem;
     }
-    .expanded .preview,
-    .expanded .visual :global(.pm-content) {
+    .page .preview,
+    .page .visual :global(.pm-content) {
       padding: 1.25rem;
     }
   }

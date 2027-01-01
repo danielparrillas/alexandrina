@@ -20,7 +20,7 @@ describe('uso de Dialog y Sheet', () => {
     const offenders: string[] = [];
     let count = 0;
     for (const file of svelteFiles(SRC)) {
-      for (const match of readFileSync(file, 'utf8').matchAll(/<(Dialog|Sheet|ImagePreview|MediaPicker|UploadSheet)\b([^>]*)>/g)) {
+      for (const match of readFileSync(file, 'utf8').matchAll(/<(Dialog|Sheet|ImagePreview|MediaPicker|UploadSheet|ContentScreen)\b([^>]*)>/g)) {
         count++;
         if (!/\bbind:open\b/.test(match[2] ?? '')) offenders.push(`${relative(SRC, file)}: <${match[1]}${match[2]}>`);
       }

@@ -186,8 +186,6 @@ export const en: Messages = {
       undo: 'Undo',
       redo: 'Redo',
       shortcut: (label: string, keys: string) => `${label} (${keys})`,
-      expand: 'Expand editor',
-      collapse: 'Shrink editor',
       unsupported:
         "This content uses Markdown the visual editor would change (for example, two adjacent lists with different bullets, which would merge). It's shown as Markdown so it stays as is.",
       linkTitle: 'Link',
@@ -204,6 +202,8 @@ export const en: Messages = {
       externalImage: 'External image (the site only shows its text)',
       missingFile: 'File not found',
     },
+    editContent: 'Edit content',
+    contentEmpty: 'No content yet. Open it full screen to write.',
     insertImage: 'Image',
     insertDocument: 'Document',
     insertVideo: 'Video',

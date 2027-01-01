@@ -13,6 +13,8 @@
   import { toast } from '#lib/toast/toast.svelte.ts';
   import { localized, site } from '#lib/site.svelte.ts';
   import ContentEditor from './ContentEditor.svelte';
+  import ContentPreview from './ContentPreview.svelte';
+  import ContentScreen from './ContentScreen.svelte';
   import Dialog from './Dialog.svelte';
   import ImageField from './ImageField.svelte';
   import LocaleTabs from './LocaleTabs.svelte';
@@ -54,6 +56,8 @@
   let issues = $state<FieldIssue[]>([]);
 
   let contentEditor: ContentEditor | undefined = $state();
+  // El contenido se escribe en un editor a pantalla completa, con su propio «Guardar».
+  let contentOpen = $state(false);
   let pickImage = $state(false);
   let pickDocument = $state(false);
   let copySource = $state<Locale | null>(null);
@@ -172,6 +176,8 @@
   async function reveal(found: FieldIssue[]) {
     const first = found.find((i) => i.locale === active) ?? found.find((i) => i.locale === null) ?? found[0];
     if (first?.locale && first.locale !== active) active = first.locale;
+    // Un error en el contenido se ve en el editor a pantalla completa; otro, en la página.
+    if (first) contentOpen = first.field === 'content';
     await tick();
     document.querySelector<HTMLElement>('main [aria-invalid="true"]')?.focus();
   }
@@ -451,19 +457,8 @@
       </div>
     {/if}
 
-    <!-- Un editor por idioma: el historial de deshacer no pasa de una pestaña a otra. -->
-    {#key active}
-      <ContentEditor
-        bind:this={contentEditor}
-        id="content"
-        value={draft.content}
-        mediaUrl={MEDIA_URL}
-        onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
-        invalid={Boolean(issueFor('content'))}
-        onchange={(content) => update({ content })}
-      />
-      {@render fieldError('content')}
-    {/key}
+    <ContentPreview value={draft.content} mediaUrl={MEDIA_URL} invalid={Boolean(issueFor('content'))} onedit={() => (contentOpen = true)} />
+    {@render fieldError('content')}
 
     {#if postId && session.isAdmin && draft.exists}
       <button type="button" class="btn danger small" onclick={() => ((deleteTarget = 'translation'), (deleteOpen = true))}>
@@ -472,6 +467,31 @@
     {/if}
   </section>
 {/if}
+
+<ContentScreen
+  bind:open={contentOpen}
+  title={draft.title.trim() || (postId ? i18n.t.posts.editTitle : i18n.t.posts.new)}
+  subtitle={localeName(active)}
+  {busy}
+  canSave={dirty && Boolean(sectionId)}
+  onsave={save}
+  onopened={() => contentEditor?.focus()}
+>
+  <!-- Un editor por idioma: el historial de deshacer no pasa de una pestaña a otra. -->
+  {#key active}
+    <ContentEditor
+      bind:this={contentEditor}
+      id="content"
+      page
+      value={draft.content}
+      mediaUrl={MEDIA_URL}
+      onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
+      invalid={Boolean(issueFor('content'))}
+      onchange={(content) => update({ content })}
+    />
+    <div class="page-error">{@render fieldError('content')}</div>
+  {/key}
+</ContentScreen>
 
 <MediaPicker bind:open={pickImage} kind="IMAGE" onpick={(item) => contentEditor?.insertImage(item)} />
 <MediaPicker bind:open={pickDocument} kind="DOCUMENT" onpick={(item) => contentEditor?.insertDocument(item)} />
@@ -549,5 +569,9 @@
   .tab-error {
     display: inline-flex;
     color: var(--danger);
+  }
+  .page-error {
+    max-width: 900px;
+    margin-inline: auto;
   }
 </style>

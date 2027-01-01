@@ -4,6 +4,8 @@
   import { api, MEDIA_URL, unwrap } from '#lib/api.ts';
   import { aboutChanged, cleanAbout, type AboutTexts } from '#lib/about.ts';
   import ContentEditor from '#lib/components/ContentEditor.svelte';
+  import ContentPreview from '#lib/components/ContentPreview.svelte';
+  import ContentScreen from '#lib/components/ContentScreen.svelte';
   import Dialog from '#lib/components/Dialog.svelte';
   import LocaleTabs from '#lib/components/LocaleTabs.svelte';
   import MediaPicker from '#lib/components/MediaPicker.svelte';
@@ -23,6 +25,8 @@
   let busy = $state(false);
 
   let contentEditor: ContentEditor | undefined = $state();
+  // El texto se escribe en un editor a pantalla completa, con su propio «Guardar».
+  let contentOpen = $state(false);
   let pickImage = $state(false);
   let pickDocument = $state(false);
   let leaveOpen = $state(false);
@@ -46,8 +50,7 @@
     if (session.isAdmin) load();
   });
 
-  async function save(event: SubmitEvent) {
-    event.preventDefault();
+  async function save() {
     if (!texts) return;
     busy = true;
     invalid = new Set();
@@ -89,7 +92,12 @@
   {#if error}<div class="alert error">{error}</div>{:else}<p class="muted">{i18n.t.app.loading}</p>{/if}
 {:else}
   <p class="hint">{i18n.t.about.intro}</p>
-  <form onsubmit={save}>
+  <form
+    onsubmit={(event) => {
+      event.preventDefault();
+      save();
+    }}
+  >
     <section class="card">
       <LocaleTabs {locales} bind:active>
         {#snippet badge(locale)}
@@ -101,18 +109,12 @@
       <p class="hint">
         {active === defaultLocale ? i18n.t.about.defaultLocaleHint : i18n.t.about.otherLocaleHint(localeName(active))}
       </p>
-      <!-- Un editor por idioma: el historial de deshacer no pasa de una pestaña a otra. -->
-      {#key active}
-        <ContentEditor
-          bind:this={contentEditor}
-          id="about-{active}"
-          value={texts[active] ?? ''}
-          mediaUrl={MEDIA_URL}
-          onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
-          invalid={invalid.has(`about.${active}`)}
-          onchange={(content) => texts && (texts[active] = content)}
-        />
-      {/key}
+      <ContentPreview
+        value={texts[active] ?? ''}
+        mediaUrl={MEDIA_URL}
+        invalid={invalid.has(`about.${active}`)}
+        onedit={() => (contentOpen = true)}
+      />
     </section>
 
     <div class="save">
@@ -120,6 +122,32 @@
     </div>
   </form>
 {/if}
+
+<ContentScreen
+  bind:open={contentOpen}
+  title={i18n.t.about.title}
+  subtitle={localeName(active)}
+  {busy}
+  canSave={dirty}
+  onsave={save}
+  onopened={() => contentEditor?.focus()}
+>
+  {#if texts}
+    <!-- Un editor por idioma: el historial de deshacer no pasa de una pestaña a otra. -->
+    {#key active}
+      <ContentEditor
+        bind:this={contentEditor}
+        id="about-{active}"
+        page
+        value={texts[active] ?? ''}
+        mediaUrl={MEDIA_URL}
+        onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
+        invalid={invalid.has(`about.${active}`)}
+        onchange={(content) => texts && (texts[active] = content)}
+      />
+    {/key}
+  {/if}
+</ContentScreen>
 
 <MediaPicker bind:open={pickImage} kind="IMAGE" onpick={(item) => contentEditor?.insertImage(item)} />
 <MediaPicker bind:open={pickDocument} kind="DOCUMENT" onpick={(item) => contentEditor?.insertDocument(item)} />

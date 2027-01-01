@@ -184,8 +184,6 @@ export const es = {
       undo: 'Deshacer',
       redo: 'Rehacer',
       shortcut: (label: string, keys: string) => `${label} (${keys})`,
-      expand: 'Expandir editor',
-      collapse: 'Reducir editor',
       unsupported:
         'Este contenido usa Markdown que el editor visual cambiaría (por ejemplo, dos listas seguidas con distinta viñeta, que se unirían). Se muestra en Markdown para no alterarlo.',
       linkTitle: 'Enlace',
@@ -202,6 +200,8 @@ export const es = {
       externalImage: 'Imagen externa (el sitio solo muestra su texto)',
       missingFile: 'Archivo no encontrado',
     },
+    editContent: 'Editar contenido',
+    contentEmpty: 'Todavía no hay contenido. Ábrelo a pantalla completa para escribir.',
     insertImage: 'Imagen',
     insertDocument: 'Documento',
     insertVideo: 'Video',

@@ -160,23 +160,4 @@ describe('ContentEditor', () => {
     await expect.element(ui.value).toHaveTextContent('Otro');
   });
 
-  it('se expande a toda la ventana y vuelve a su tamaño con el botón o con Escape', async () => {
-    const ui = await setup('Hola');
-    await ui.screen.getByRole('button', { name: 'Expandir editor' }).click();
-    const shrink = ui.screen.getByRole('button', { name: 'Reducir editor' });
-    await expect.element(shrink).toHaveAttribute('aria-pressed', 'true');
-    // El editor cubre la ventana y sigue con el foco para escribir.
-    const field = ui.editor.element().closest('.field');
-    expect(field?.getBoundingClientRect().height).toBe(window.innerHeight);
-    expect(field?.getBoundingClientRect().width).toBe(window.innerWidth);
-    await expect.element(ui.editor).toHaveFocus();
-    await userEvent.keyboard('{Escape}');
-    const expand = ui.screen.getByRole('button', { name: 'Expandir editor' });
-    await expect.element(expand).toHaveAttribute('aria-pressed', 'false');
-    await expect.element(expand).toHaveFocus();
-    expect(ui.editor.element().closest('.field')?.getBoundingClientRect().height).toBeLessThan(window.innerHeight);
-    await expand.click();
-    await ui.screen.getByRole('button', { name: 'Reducir editor' }).click();
-    await expect.element(ui.screen.getByRole('button', { name: 'Expandir editor' })).toBeVisible();
-  });
 });
