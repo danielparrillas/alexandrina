@@ -656,7 +656,7 @@
   }
   .toolbar {
     position: sticky;
-    top: 48px;
+    top: var(--header-height);
     z-index: 2;
     display: flex;
     flex-wrap: wrap;
@@ -724,7 +724,8 @@
   }
   .preview,
   .visual :global(.pm-content) {
-    min-height: 320px;
+    /* El editor ocupa casi todo el alto de la ventana: más sitio para escribir. */
+    min-height: max(320px, calc(100dvh - 18rem));
     padding: 0.75rem 1rem;
     font-size: 1rem;
     line-height: 1.6;

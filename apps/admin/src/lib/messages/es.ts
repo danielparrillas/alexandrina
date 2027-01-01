@@ -42,6 +42,7 @@ export const es = {
     collapse: 'Contraer menú',
     expand: 'Expandir menú',
     openMenu: 'Abrir menú',
+    back: 'Volver',
   },
   login: {
     title: 'Acceso al panel',

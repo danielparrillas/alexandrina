@@ -41,6 +41,8 @@
     0 12px 32px -8px light-dark(rgb(40 30 15 / 0.18), rgb(0 0 0 / 0.6));
   --ring: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent);
   --radius: 12px;
+  /* Alto de la cabecera fija del panel: la barra del editor se pega debajo. */
+  --header-height: 56px;
   --radius-sm: 8px;
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Charter, 'Bitstream Charter', Georgia,
     serif;

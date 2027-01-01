@@ -111,7 +111,7 @@
     grid-area: 1 / 1;
     box-sizing: border-box;
     width: 100%;
-    min-height: 360px;
+    min-height: max(360px, calc(100dvh - 18rem));
     margin: 0;
     padding: 0.6rem 0.75rem 0.6rem calc(var(--gutter) + 1.5rem);
     border: 0;

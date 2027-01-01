@@ -5,6 +5,7 @@
   import House from '@lucide/svelte/icons/house';
   import Info from '@lucide/svelte/icons/info';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Images from '@lucide/svelte/icons/images';
   import LogOut from '@lucide/svelte/icons/log-out';
@@ -19,6 +20,7 @@
   import { page } from '$app/state';
   import { mediaUrl, setUnauthorizedHandler } from '#lib/api.ts';
   import { brandMarkUrl } from '#lib/brand-mark.ts';
+  import { isFocusRoute } from '#lib/focus-mode.ts';
   import { i18n, localeName } from '#lib/i18n.svelte.ts';
   import { preferences } from '#lib/preferences.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
@@ -90,6 +92,10 @@
     const item = nav.find((entry) => entry.href === route);
     return item ? [home, { href: item.href, label: item.label() }] : [home];
   });
+
+  // Los editores se abren a pantalla completa; «Volver» lleva a la miga anterior.
+  const focus = $derived(isFocusRoute(page.route.id));
+  const backHref = $derived(breadcrumbs.at(-2)?.href ?? '/dashboard');
 
   let userMenuOpen = $state(false);
   let userMenu: HTMLDivElement | undefined = $state();
@@ -163,8 +169,8 @@
 {:else if !session.loaded || !session.user}
   <p class="loading muted">{i18n.t.app.loading}</p>
 {:else}
-  <div class={{ shell: true, collapsed }}>
-    <aside>
+  <div class={{ shell: true, collapsed: collapsed && !focus, focus }}>
+    <aside hidden={focus}>
       <a class="brand" href="/dashboard" title={collapsed ? i18n.t.app.documentTitle(site.name) : undefined}>
         {#if site.settings?.logo}
           <img src={mediaUrl(site.settings.logo)} alt="" />
@@ -199,11 +205,17 @@
     </aside>
     <div class="main">
       <header>
-        <MobileNav
-          title={i18n.t.app.documentTitle(site.name)}
-          path={page.url.pathname}
-          items={visibleNav.map((item) => ({ href: item.href, label: item.label(), icon: item.icon, active: isActive(item.href) }))}
-        />
+        {#if focus}
+          <a class="btn icon-only back" href={backHref} aria-label={i18n.t.nav.back} title={i18n.t.nav.back}>
+            <ArrowLeft size={18} />
+          </a>
+        {:else}
+          <MobileNav
+            title={i18n.t.app.documentTitle(site.name)}
+            path={page.url.pathname}
+            items={visibleNav.map((item) => ({ href: item.href, label: item.label(), icon: item.icon, active: isActive(item.href) }))}
+          />
+        {/if}
         <nav class="breadcrumb" aria-label={i18n.t.nav.breadcrumb}>
           <ol>
             {#each breadcrumbs as crumb, index (crumb.href)}
@@ -272,6 +284,17 @@
   }
   .shell.collapsed {
     grid-template-columns: 60px 1fr;
+  }
+  .shell.focus {
+    grid-template-columns: 1fr;
+  }
+  aside[hidden] {
+    display: none;
+  }
+  .back {
+    border-color: transparent;
+    margin-left: -0.5rem;
+    flex-shrink: 0;
   }
   /* Barra lateral: un plano algo más hundido que el contenido, con un brillo
      del color principal arriba, donde va la marca. */
@@ -388,7 +411,7 @@
     justify-content: space-between;
     gap: 1rem;
     align-items: center;
-    height: 56px;
+    height: var(--header-height);
     padding: 0 2rem;
     border-bottom: 1px solid var(--border);
     background: color-mix(in oklab, var(--bg) 82%, transparent);
@@ -524,6 +547,9 @@
   main {
     padding: 2rem;
     max-width: 1200px;
+  }
+  .focus main {
+    max-width: none;
   }
   .loading {
     padding: 2rem;
