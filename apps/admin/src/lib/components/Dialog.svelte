@@ -48,6 +48,7 @@
     padding: 0;
     background: var(--surface);
     color: var(--text);
+    box-shadow: var(--shadow);
     width: min(520px, calc(100vw - 2rem));
     max-height: calc(100vh - 2rem);
   }
@@ -76,18 +77,19 @@
     width: min(960px, calc(100vw - 2rem));
   }
   dialog::backdrop {
-    background: rgb(2 6 23 / 0);
+    background: rgb(20 16 10 / 0);
     transition:
       background-color 0.18s ease,
       overlay 0.18s allow-discrete,
       display 0.18s allow-discrete;
   }
   dialog[open]::backdrop {
-    background: rgb(2 6 23 / 0.55);
+    background: rgb(20 16 10 / 0.45);
+    backdrop-filter: blur(3px);
   }
   @starting-style {
     dialog[open]::backdrop {
-      background: rgb(2 6 23 / 0);
+      background: rgb(20 16 10 / 0);
     }
   }
   /* Con «reducir movimiento» solo se desvanece: sin desplazarse ni escalar. */

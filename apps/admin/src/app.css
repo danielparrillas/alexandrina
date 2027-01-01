@@ -11,31 +11,47 @@
     color-mix(in oklab, var(--primary) 10%, transparent),
     color-mix(in oklab, var(--primary) 24%, transparent)
   );
-  --bg: light-dark(#f8fafc, #0b1120);
-  --surface: light-dark(#ffffff, #111827);
-  --hover: light-dark(#f1f5f9, #1f2937);
-  --text: light-dark(#0f172a, #e5e7eb);
-  --muted: light-dark(#64748b, #94a3b8);
-  --border: light-dark(#e2e8f0, #263244);
-  --danger: light-dark(#dc2626, #f87171);
-  --danger-bg: light-dark(#fef2f2, #2a1215);
-  --danger-border: light-dark(#fecaca, #7f1d1d);
-  --warning: light-dark(#a16207, #facc15);
-  --warning-bg: light-dark(#fefce8, #262010);
-  --warning-border: light-dark(#fde68a, #713f12);
-  --success: light-dark(#15803d, #4ade80);
-  --success-bg: light-dark(#f0fdf4, #0f2417);
-  --success-border: light-dark(#bbf7d0, #14532d);
-  --info: light-dark(#1e40af, #93c5fd);
-  --info-bg: light-dark(#eff6ff, #0f1d33);
-  --info-border: light-dark(#bfdbfe, #1e3a8a);
-  --shadow: 0 8px 24px light-dark(rgb(15 23 42 / 0.12), rgb(0 0 0 / 0.5));
-  --radius: 8px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Texto sobre el color principal: negro o blanco según su luminosidad, para
+     que el contraste aguante cualquier color que elija el sitio. */
+  --on-primary: oklch(from var(--primary) clamp(0, (0.68 - l) * 1000, 1) 0 0);
+  /* Neutros cálidos, como papel y tinta, teñidos apenas del color principal
+     para que el panel se sienta del sitio y no de una plantilla. */
+  --bg: light-dark(color-mix(in oklab, var(--primary) 3%, #f6f4ef), color-mix(in oklab, var(--primary) 4%, #12110f));
+  --surface: light-dark(#fffefb, #1a1917);
+  --surface-2: light-dark(color-mix(in oklab, var(--primary) 4%, #faf8f4), color-mix(in oklab, var(--primary) 5%, #161513));
+  --hover: light-dark(color-mix(in oklab, var(--primary) 5%, #f1eee7), color-mix(in oklab, var(--primary) 6%, #25231f));
+  --text: light-dark(#1d1b18, #ece8e0);
+  --muted: light-dark(#6e685e, #a29c90);
+  --border: light-dark(#e5e0d6, #2f2c27);
+  --border-strong: light-dark(#cfc8bb, #45413a);
+  --danger: light-dark(#c2261d, #f87171);
+  --danger-bg: light-dark(#fdf1ee, #2a1513);
+  --danger-border: light-dark(#f4c7bf, #6f2320);
+  --warning: light-dark(#93570a, #f5c451);
+  --warning-bg: light-dark(#fdf6e7, #261f10);
+  --warning-border: light-dark(#f0d9a6, #6b4a12);
+  --success: light-dark(#2e7a3c, #6fd68a);
+  --success-bg: light-dark(#eff7ee, #112418);
+  --success-border: light-dark(#c3e2c5, #1f5530);
+  --info: light-dark(#27518f, #9cc2f5);
+  --info-bg: light-dark(#eef3fb, #111d30);
+  --info-border: light-dark(#c4d5ef, #26406b);
+  --shadow-sm: 0 1px 2px light-dark(rgb(40 30 15 / 0.06), rgb(0 0 0 / 0.4));
+  --shadow: 0 1px 2px light-dark(rgb(40 30 15 / 0.05), rgb(0 0 0 / 0.3)),
+    0 12px 32px -8px light-dark(rgb(40 30 15 / 0.18), rgb(0 0 0 / 0.6));
+  --ring: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Charter, 'Bitstream Charter', Georgia,
+    serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-family: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--primary);
 }
 
 [data-theme='light'] {
@@ -54,24 +70,44 @@ body {
   margin: 0;
 }
 
+::selection {
+  background: color-mix(in oklab, var(--primary) 28%, transparent);
+}
+
 /* Con un diálogo o panel lateral abierto, la página de fondo no se desplaza:
    así solo queda la barra de desplazamiento del diálogo. */
 html:has(dialog[open]) {
   overflow: hidden;
 }
 
+/* Los títulos van con serifa: el panel es de una plataforma editorial. */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
 h1 {
-  font-size: 1.5rem;
-  margin: 0 0 1rem;
+  font-size: 1.85rem;
+  margin: 0 0 1.25rem;
 }
 
 h2 {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   margin: 0 0 0.75rem;
 }
 
 a {
   color: var(--primary-text);
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
 }
 
 button,
@@ -86,10 +122,28 @@ input:not([type='checkbox'], [type='radio'], [type='color'], [type='file']),
 select,
 textarea {
   width: 100%;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
+  box-shadow: inset 0 1px 1px light-dark(rgb(40 30 15 / 0.04), rgb(0 0 0 / 0.25));
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='color'], [type='file']):hover,
+select:hover,
+textarea:hover {
+  border-color: var(--muted);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='color'], [type='file']):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--ring);
 }
 
 input:disabled,
@@ -109,61 +163,93 @@ textarea {
 
 label {
   display: block;
-  font-weight: 500;
-  margin-bottom: 0.25rem;
+  font-weight: 550;
+  font-size: 0.92rem;
+  margin-bottom: 0.3rem;
 }
 
 .field {
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 
 .hint {
   color: var(--muted);
   font-size: 0.85rem;
-  margin: 0.25rem 0 0;
+  margin: 0.3rem 0 0;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  padding: 0.48rem 0.95rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   text-decoration: none;
   color: var(--text);
+  font-weight: 500;
   white-space: nowrap;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    transform 0.06s ease;
 }
 
 .btn:hover:not(:disabled) {
   border-color: var(--muted);
+  background: var(--surface-2);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .btn.primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
+  background: linear-gradient(oklch(from var(--primary) calc(l + 0.04) c h), var(--primary));
+  border-color: oklch(from var(--primary) calc(l - 0.08) c h);
+  color: var(--on-primary);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 1px 2px color-mix(in oklab, var(--primary) 40%, transparent);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: oklch(from var(--primary) calc(l - 0.04) c h);
+  border-color: oklch(from var(--primary) calc(l - 0.12) c h);
 }
 
 .btn.danger {
   color: var(--danger);
 }
 
+.btn.danger:hover:not(:disabled) {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
 .btn.small {
-  padding: 0.2rem 0.55rem;
+  padding: 0.22rem 0.6rem;
   font-size: 0.85rem;
 }
 
 .btn.icon-only {
   padding: 0.4rem;
   color: var(--muted);
+  box-shadow: none;
 }
 
 .btn.icon-only:hover:not(:disabled) {
@@ -181,7 +267,8 @@ label {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
   margin-bottom: 1.25rem;
 }
 
@@ -203,34 +290,39 @@ label {
 }
 
 .alert {
-  padding: 0.6rem 0.85rem;
-  border-radius: 6px;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
   margin-bottom: 1rem;
   border: 1px solid transparent;
+  border-left-width: 4px;
 }
 
 .alert.error {
   background: var(--danger-bg);
   color: var(--danger);
   border-color: var(--danger-border);
+  border-left-color: var(--danger);
 }
 
 .alert.warning {
   background: var(--warning-bg);
   color: var(--warning);
   border-color: var(--warning-border);
+  border-left-color: var(--warning);
 }
 
 .alert.success {
   background: var(--success-bg);
   color: var(--success);
   border-color: var(--success-border);
+  border-left-color: var(--success);
 }
 
 .alert.info {
   background: var(--info-bg);
   color: var(--info);
   border-color: var(--info-border);
+  border-left-color: var(--info);
 }
 
 table {
@@ -242,7 +334,7 @@ table {
 th,
 td {
   text-align: left;
-  padding: 0.55rem 0.6rem;
+  padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
@@ -252,6 +344,7 @@ td {
 .table {
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
   overflow-x: auto;
 }
 
@@ -259,25 +352,45 @@ td {
   border-bottom: none;
 }
 
+.table tbody tr {
+  transition: background-color 0.1s ease;
+}
+
 .table tbody tr:hover {
   background: var(--hover);
 }
 
 th {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
   color: var(--muted);
+  background: var(--surface-2);
 }
 
 .badge {
-  display: inline-block;
-  padding: 0.05rem 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.08rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
+  font-weight: 550;
   border: 1px solid var(--border);
   color: var(--muted);
+  background: var(--surface);
   white-space: nowrap;
+}
+
+/* Las insignias de estado llevan un punto del color del estado. */
+.badge:is(.PUBLISHED, .DRAFT, .success, .warning, .danger)::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
 }
 
 .badge.PUBLISHED,
@@ -375,7 +488,7 @@ th {
    acerque la página al tocarlos. */
 @media (max-width: 760px) {
   h1 {
-    font-size: 1.3rem;
+    font-size: 1.5rem;
   }
   .card {
     padding: 1rem;

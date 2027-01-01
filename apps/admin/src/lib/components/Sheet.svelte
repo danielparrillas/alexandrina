@@ -94,18 +94,19 @@
     }
   }
   .sheet::backdrop {
-    background: rgb(2 6 23 / 0);
+    background: rgb(20 16 10 / 0);
     transition:
       background-color 0.22s ease,
       overlay 0.22s allow-discrete,
       display 0.22s allow-discrete;
   }
   .sheet[open]::backdrop {
-    background: rgb(2 6 23 / 0.55);
+    background: rgb(20 16 10 / 0.45);
+    backdrop-filter: blur(3px);
   }
   @starting-style {
     .sheet[open]::backdrop {
-      background: rgb(2 6 23 / 0);
+      background: rgb(20 16 10 / 0);
     }
   }
   /* Con «reducir movimiento» se desvanece en lugar de deslizarse. */

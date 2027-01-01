@@ -34,21 +34,30 @@
     margin-bottom: 1rem;
     flex-wrap: wrap;
   }
+  /* Pestañas subrayadas: la activa con el color principal. */
   button {
     display: inline-flex;
     gap: 0.4rem;
     align-items: center;
-    border: 1px solid transparent;
-    border-bottom: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
     background: none;
-    padding: 0.5rem 0.85rem;
-    border-radius: 6px 6px 0 0;
+    padding: 0.55rem 0.85rem;
     cursor: pointer;
     margin-bottom: -1px;
+    color: var(--muted);
+    font-weight: 500;
+    transition:
+      color 0.12s ease,
+      border-color 0.12s ease;
+  }
+  button:hover {
+    color: var(--text);
+    border-bottom-color: var(--border-strong);
   }
   button.active {
-    background: var(--surface);
-    border-color: var(--border);
+    color: var(--text);
+    border-bottom-color: var(--primary);
     font-weight: 600;
   }
 </style>

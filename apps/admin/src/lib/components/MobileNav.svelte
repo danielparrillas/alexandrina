@@ -79,8 +79,9 @@
     align-items: center;
     gap: 0.7rem;
     padding: 0.7rem 0.75rem;
-    border-radius: 6px;
-    color: var(--text);
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-weight: 500;
     text-decoration: none;
   }
   .menu a :global(svg) {
@@ -88,10 +89,14 @@
   }
   .menu a:hover {
     background: var(--hover);
+    color: var(--text);
   }
   .menu a.active {
     background: var(--primary-soft);
-    color: var(--primary-text);
+    color: var(--text);
     font-weight: 600;
+  }
+  .menu a.active :global(svg) {
+    color: var(--primary-text);
   }
 </style>

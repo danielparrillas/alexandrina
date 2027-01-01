@@ -18,6 +18,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { mediaUrl, setUnauthorizedHandler } from '#lib/api.ts';
+  import { brandMarkUrl } from '#lib/brand-mark.ts';
   import { i18n, localeName } from '#lib/i18n.svelte.ts';
   import { preferences } from '#lib/preferences.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
@@ -65,6 +66,9 @@
     const primary = site.settings?.colorPrimary;
     if (primary) document.documentElement.style.setProperty('--primary', primary);
   });
+
+  // Sin logo ni favicon propios, el icono del panel toma el color principal del sitio.
+  const brandMark = $derived(site.settings?.colorPrimary ? brandMarkUrl(site.settings.colorPrimary) : '/favicon.svg');
 
   const collapsed = $derived(preferences.sidebarCollapsed);
   const visibleNav = $derived(nav.filter((item) => !item.adminOnly || session.isAdmin));
@@ -131,7 +135,7 @@
 
 <svelte:head>
   <title>{i18n.t.app.documentTitle(site.name)}</title>
-  <link rel="icon" href={site.settings?.favicon ? mediaUrl(site.settings.favicon) : '/favicon.svg'} />
+  <link rel="icon" href={site.settings?.favicon ? mediaUrl(site.settings.favicon) : brandMark} />
 </svelte:head>
 
 <svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
@@ -165,7 +169,7 @@
         {#if site.settings?.logo}
           <img src={mediaUrl(site.settings.logo)} alt="" />
         {:else}
-          <img src="/favicon.svg" alt="" />
+          <img src={brandMark} alt="" />
         {/if}
         <span class="label">{i18n.t.app.documentTitle(site.name)}</span>
       </a>
@@ -269,12 +273,16 @@
   .shell.collapsed {
     grid-template-columns: 60px 1fr;
   }
+  /* Barra lateral: un plano algo más hundido que el contenido, con un brillo
+     del color principal arriba, donde va la marca. */
   aside {
-    background: var(--surface);
+    background:
+      radial-gradient(120% 40% at 0% 0%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%),
+      var(--surface-2);
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 0 0.6rem 1rem;
+    padding: 0.5rem 0.7rem 1rem;
     gap: 0.75rem;
     position: sticky;
     top: 0;
@@ -292,13 +300,17 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--text);
     text-decoration: none;
-    padding: 0 0.35rem;
-    height: 48px;
+    padding: 0 0.35rem 0.75rem;
+    height: 56px;
     flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
   }
   .brand img {
     max-height: 28px;
@@ -311,17 +323,23 @@
   }
   .menu {
     display: grid;
-    gap: 0.15rem;
+    gap: 0.2rem;
   }
   .menu a,
   .toggle {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.55rem 0.6rem;
-    border-radius: 6px;
-    color: var(--text);
+    gap: 0.65rem;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-weight: 500;
     text-decoration: none;
+    transition:
+      background-color 0.12s ease,
+      color 0.12s ease;
   }
   .menu a :global(svg),
   .toggle :global(svg) {
@@ -330,11 +348,28 @@
   .menu a:hover,
   .toggle:hover {
     background: var(--hover);
+    color: var(--text);
   }
+  /* Elemento activo: una pestaña en relieve con un filete del color principal. */
   .menu a.active {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
     font-weight: 600;
+  }
+  .menu a.active :global(svg) {
+    color: var(--primary-text);
+  }
+  .menu a.active::before {
+    content: '';
+    position: absolute;
+    left: -0.7rem;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--primary);
   }
   .toggle {
     margin-top: auto;
@@ -353,10 +388,11 @@
     justify-content: space-between;
     gap: 1rem;
     align-items: center;
-    height: 48px;
-    padding: 0 1.5rem;
+    height: 56px;
+    padding: 0 2rem;
     border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    backdrop-filter: blur(10px) saturate(1.4);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -426,7 +462,8 @@
     border-radius: 50%;
     overflow: hidden;
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--border);
     font-size: 0.72rem;
     font-weight: 600;
   }
@@ -485,16 +522,23 @@
     background: var(--hover);
   }
   main {
-    padding: 1.5rem;
+    padding: 2rem;
+    max-width: 1200px;
   }
   .loading {
     padding: 2rem;
   }
+  /* Fondo del acceso: dos halos del color principal sobre una trama de puntos. */
   .public {
     min-height: 100vh;
     display: grid;
     place-items: center;
     padding: 1rem;
+    background:
+      radial-gradient(60% 50% at 15% 10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
+      radial-gradient(50% 45% at 90% 95%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, var(--border-strong) 1px, transparent 0) 0 0 / 22px 22px,
+      var(--bg);
   }
   .public-language {
     position: fixed;
@@ -518,7 +562,7 @@
       gap: 0.5rem;
       padding: 0 1rem;
     }
-    /* Solo las dos últimas migas, en una línea: la cabecera mide 48 px. */
+    /* Solo las dos últimas migas, en una línea: la cabecera mide 56 px. */
     .breadcrumb ol {
       flex-wrap: nowrap;
     }
