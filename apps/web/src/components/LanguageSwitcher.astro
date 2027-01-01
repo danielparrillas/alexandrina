@@ -1,0 +1,75 @@
+---
+import type { Locale } from '@repo/shared/locales';
+import chevronSvg from 'lucide-static/icons/chevron-down.svg?raw';
+import languagesSvg from 'lucide-static/icons/languages.svg?raw';
+import { localeName, t, type PageLink } from '../lib/site.ts';
+
+type Props = { locale: Locale; links: PageLink[] };
+
+const { locale, links } = Astro.props;
+const text = t(locale);
+// Con dos idiomas basta un interruptor corto (ES | EN); con más, un menú desplegable
+// con el icono de idioma. El menú es un <details>: funciona sin JavaScript.
+const compact = links.length <= 2;
+const code = (value: Locale) => value.toUpperCase();
+const icon = (svg: string) => svg.replace(/<!--[\s\S]*?-->/g, '').replace('<svg', '<svg aria-hidden="true" focusable="false"');
+---
+
+<nav class:list={['languages', compact ? 'compact' : 'menu']} aria-label={text.nav.languageSwitcher}>
+  {
+    compact ? (
+      <ul>
+        {links.map((link) =>
+          link.locale === locale ? (
+            <li>
+              <a href={link.path} lang={link.locale} hreflang={link.locale} aria-current="page">
+                <span aria-hidden="true">{code(link.locale)}</span>
+                <span class="visually-hidden">
+                  {localeName(link.locale)} ({text.nav.currentLanguage})
+                </span>
+              </a>
+            </li>
+          ) : (
+            <li>
+              <a href={link.path} lang={link.locale} hreflang={link.locale}>
+                <span aria-hidden="true">{code(link.locale)}</span>
+                <span class="visually-hidden">{localeName(link.locale)}</span>
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+    ) : (
+      <details>
+        <summary>
+          <Fragment set:html={icon(languagesSvg)} />
+          <span aria-hidden="true">{code(locale)}</span>
+          <span class="visually-hidden">
+            {text.nav.languageSwitcher}: {localeName(locale)}
+          </span>
+          <Fragment set:html={icon(chevronSvg)} />
+        </summary>
+        <ul>
+          {links.map((link) =>
+            link.locale === locale ? (
+              <li>
+                <a href={link.path} lang={link.locale} hreflang={link.locale} aria-current="page">
+                  {localeName(link.locale)}
+                  <span class="visually-hidden"> ({text.nav.currentLanguage})</span>
+                  <span class="code" aria-hidden="true">{code(link.locale)}</span>
+                </a>
+              </li>
+            ) : (
+              <li>
+                <a href={link.path} lang={link.locale} hreflang={link.locale}>
+                  {localeName(link.locale)}
+                  <span class="code" aria-hidden="true">{code(link.locale)}</span>
+                </a>
+              </li>
+            ),
+          )}
+        </ul>
+      </details>
+    )
+  }
+</nav>

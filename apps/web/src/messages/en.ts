@@ -7,15 +7,20 @@ export const en: Messages = {
     sections: 'Sections',
     languageSwitcher: 'Language',
     currentLanguage: 'current language',
+    breadcrumb: 'You are here',
   },
   home: {
     sections: 'Sections',
     latestPosts: 'Latest posts',
     noPosts: 'There are no posts yet.',
+    exploreSections: 'Explore sections',
+    sectionsIntro: 'Pick a topic to see everything published.',
+    latestIntro: 'The latest from the site.',
   },
   section: {
     empty: 'There are no posts in this section yet.',
     posts: 'Posts',
+    count: (count) => (count === 1 ? '1 post' : `${count} posts`),
   },
   post: {
     publishedOn: (date) => `Published on ${date}`,
@@ -23,6 +28,7 @@ export const en: Messages = {
     by: (author) => `By ${author}`,
     backToSection: (section) => `Back to ${section}`,
     videoFallbackTitle: 'YouTube video',
+    read: 'Read',
   },
   footer: {
     contact: 'Contact',

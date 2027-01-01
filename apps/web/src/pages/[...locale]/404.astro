@@ -17,8 +17,9 @@ const languages = pageLanguages(site, [], (code) => homePath(site, code));
 
 <Layout site={site} locale={locale} title={text.notFound.title} path={null} languages={languages}>
   <section class="container block not-found">
+    <p class="not-found-code" aria-hidden="true">404</p>
     <h1>{text.notFound.title}</h1>
     <p>{text.notFound.body}</p>
-    <p><a href={homePath(site, locale)}>{text.notFound.backHome}</a></p>
+    <p><a class="button primary" href={homePath(site, locale)}>{text.notFound.backHome}</a></p>
   </section>
 </Layout>

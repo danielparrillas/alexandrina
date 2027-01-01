@@ -1,11 +1,11 @@
 ---
 import type { Locale } from '@repo/shared/locales';
 import '../styles/global.css';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import { themeVariables } from '../lib/colors.ts';
 import {
   absoluteUrl,
   homePath,
-  localeName,
   localized,
   mediaUrl,
   sectionPath,
@@ -25,9 +25,11 @@ type Props = {
   languages: PageLanguages;
   image?: string;
   type?: 'website' | 'article';
+  /** Clave de la sección de la página, para marcarla en el menú. */
+  currentSection?: string;
 };
 
-const { site, locale, title, description, path, languages, image, type = 'website' } = Astro.props;
+const { site, locale, title, description, path, languages, image, type = 'website', currentSection } = Astro.props;
 const { settings } = site;
 const text = t(locale);
 
@@ -69,13 +71,59 @@ const holder = settings.copyrightHolder ?? siteName;
   <body style={themeVariables(settings.colorPrimary, settings.colorAccent)}>
     <a class="skip-link" href="#main">{text.nav.skipToContent}</a>
     <header class="site-header">
-      <div class="container header-inner">
+      <div class="container header-top">
         <a class="brand" href={homePath(site, locale)}>
-          {settings.logo ? <img src={mediaUrl(settings.logo)} alt={siteName} /> : <span>{siteName}</span>}
+          {
+            settings.logo ? (
+              <img src={mediaUrl(settings.logo)} alt={siteName} />
+            ) : (
+              <>
+                <span class="brand-mark" aria-hidden="true">
+                  {siteName.charAt(0)}
+                </span>
+                <span class="brand-name">{siteName}</span>
+              </>
+            )
+          }
         </a>
+        {multilingual && <LanguageSwitcher locale={locale} links={languages.switcher} />}
+      </div>
+      {
+        sections.length > 0 && (
+          <nav class="main-nav" aria-label={text.nav.sections}>
+            <div class="container">
+            <ul>
+              {sections.map((section) => (
+                <li>
+                  <a
+                    href={sectionPath(site, locale, section.slug)}
+                    aria-current={section.key === currentSection ? 'page' : undefined}
+                  >
+                    {section.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            </div>
+          </nav>
+        )
+      }
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-about">
+          <p class="footer-brand">{siteName}</p>
+          {footerText && <p>{footerText}</p>}
+        </div>
         {
           sections.length > 0 && (
-            <nav class="main-nav" aria-label={text.nav.sections}>
+            <nav class="footer-col footer-sections" aria-labelledby="footer-sections-title">
+              <p id="footer-sections-title" class="footer-title">
+                {text.nav.sections}
+              </p>
               <ul>
                 {sections.map((section) => (
                   <li>
@@ -87,61 +135,38 @@ const holder = settings.copyrightHolder ?? siteName;
           )
         }
         {
-          multilingual && (
-            <nav class="languages" aria-label={text.nav.languageSwitcher}>
-              <ul>
-                {languages.switcher.map((link) =>
-                  link.locale === locale ? (
-                    <li>
-                      <a href={link.path} lang={link.locale} hreflang={link.locale} aria-current="page">
-                        {localeName(link.locale)}
-                        <span class="visually-hidden"> ({text.nav.currentLanguage})</span>
-                      </a>
-                    </li>
-                  ) : (
-                    <li>
-                      <a href={link.path} lang={link.locale} hreflang={link.locale}>
-                        {localeName(link.locale)}
-                      </a>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </nav>
+          (settings.contactEmail || settings.socialLinks.length > 0) && (
+            <div class="footer-col">
+              {settings.contactEmail && (
+                <>
+                  <p class="footer-title">{text.footer.contact}</p>
+                  <p>
+                    <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>
+                  </p>
+                </>
+              )}
+              {settings.socialLinks.length > 0 && (
+                <nav aria-labelledby="footer-social">
+                  <p id="footer-social" class="footer-title">
+                    {text.footer.social}
+                  </p>
+                  <ul class="social">
+                    {settings.socialLinks.map((link) => (
+                      <li>
+                        <a href={link.url} rel="me noopener">
+                          {link.network}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+            </div>
           )
         }
       </div>
-    </header>
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        {footerText && <p class="footer-text">{footerText}</p>}
-        {
-          settings.contactEmail && (
-            <p>
-              <span class="footer-label">{text.footer.contact}:</span>{' '}
-              <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>
-            </p>
-          )
-        }
-        {
-          settings.socialLinks.length > 0 && (
-            <nav aria-label={text.footer.social}>
-              <ul class="social">
-                {settings.socialLinks.map((link) => (
-                  <li>
-                    <a href={link.url} rel="me noopener">
-                      {link.network}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
-        <p class="copyright">{text.footer.copyright(year, holder)}</p>
+      <div class="footer-bottom">
+        <p class="container copyright">{text.footer.copyright(year, holder)}</p>
       </div>
     </footer>
   </body>

@@ -1,24 +1,44 @@
 ---
 import type { Locale } from '@repo/shared/locales';
-import { formatDate, mediaUrl, postPath, type PublicPost, type SiteData } from '../lib/site.ts';
+import { findSection, formatDate, mediaUrl, postPath, t, type PublicPost, type SiteData } from '../lib/site.ts';
+import SectionIcon from './SectionIcon.astro';
 
-type Props = { site: SiteData; locale: Locale; post: PublicPost; headingLevel?: 'h2' | 'h3' };
+type Props = {
+  site: SiteData;
+  locale: Locale;
+  post: PublicPost;
+  headingLevel?: 'h2' | 'h3';
+  /** En la página de la sección sobra repetir su nombre en cada tarjeta. */
+  showSection?: boolean;
+};
 
-const { site, locale, post, headingLevel = 'h3' } = Astro.props;
+const { site, locale, post, headingLevel = 'h3', showSection = true } = Astro.props;
 const Heading = headingLevel;
+const text = t(locale);
+const section = findSection(site, locale, post.section.key);
 ---
 
 <article class="post-card">
   {
-    post.coverImage && (
+    post.coverImage ? (
       <img class="post-card-cover" src={mediaUrl(post.coverImage)} alt={post.coverAlt ?? ''} loading="lazy" decoding="async" />
+    ) : (
+      section && (
+        <div class="post-card-cover placeholder">
+          <SectionIcon icon={section.icon} />
+        </div>
+      )
     )
   }
   <div class="post-card-body">
+    {showSection && section && <p class="post-card-section">{section.name}</p>}
     <Heading class="post-card-title">
       <a href={postPath(site, locale, post.section.slug, post.slug)}>{post.title}</a>
     </Heading>
-    {post.publishedAt && <time datetime={post.publishedAt}>{formatDate(site, locale, post.publishedAt)}</time>}
-    {post.excerpt && <p>{post.excerpt}</p>}
+    {post.excerpt && <p class="post-card-excerpt">{post.excerpt}</p>}
+    <div class="post-card-footer">
+      {post.publishedAt && <time datetime={post.publishedAt}>{formatDate(site, locale, post.publishedAt)}</time>}
+      <span class="post-card-more" aria-hidden="true">{text.post.read}</span>
+    </div>
   </div>
 </article>

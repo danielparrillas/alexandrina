@@ -13,15 +13,20 @@ export type Messages = {
     sections: string;
     languageSwitcher: string;
     currentLanguage: string;
+    breadcrumb: string;
   };
   home: {
     sections: string;
     latestPosts: string;
     noPosts: string;
+    exploreSections: string;
+    sectionsIntro: string;
+    latestIntro: string;
   };
   section: {
     empty: string;
     posts: string;
+    count: (count: number) => string;
   };
   post: {
     publishedOn: (date: string) => string;
@@ -29,6 +34,7 @@ export type Messages = {
     by: (author: string) => string;
     backToSection: (section: string) => string;
     videoFallbackTitle: string;
+    read: string;
   };
   footer: {
     contact: string;

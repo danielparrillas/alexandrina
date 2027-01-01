@@ -29,7 +29,10 @@ const siteName = localized(site, settings.siteName, locale);
 const tagline = localized(site, settings.tagline, locale);
 const badge = localized(site, settings.badge, locale);
 const sections = site.sections[locale] ?? [];
-const latest = (site.posts[locale] ?? []).slice(0, settings.latestPostsCount);
+const posts = site.posts[locale] ?? [];
+const latest = posts.slice(0, settings.latestPostsCount);
+const showSections = settings.showSections && sections.length > 0;
+const postCount = (key: string) => posts.filter((post) => post.section.key === key).length;
 const path = homePath(site, locale);
 const languages = pageLanguages(
   site,
@@ -40,30 +43,46 @@ const languages = pageLanguages(
 
 <Layout site={site} locale={locale} path={path} languages={languages}>
   <section class="hero">
-    <div class="container">
+    <div class="container hero-inner">
       {badge && <p class="badge">{badge}</p>}
       <h1>{siteName}</h1>
       {tagline && <p class="tagline">{tagline}</p>}
+      <div class="hero-actions">
+        {showSections && (
+          <a class="button accent" href="#sections-title">
+            {text.home.exploreSections}
+          </a>
+        )}
+        {latest.length > 0 && (
+          <a class="button ghost" href="#latest-title">
+            {text.home.latestPosts}
+          </a>
+        )}
+      </div>
     </div>
   </section>
 
   {
-    settings.showSections && sections.length > 0 && (
+    showSections && (
       <section class="container block" aria-labelledby="sections-title">
-        <h2 id="sections-title">{text.home.sections}</h2>
+        <header class="block-head">
+          <h2 id="sections-title">{text.home.sections}</h2>
+          <p>{text.home.sectionsIntro}</p>
+        </header>
         <ol class="section-grid">
           {sections.map((section, index) => (
             <li class="section-card">
-              <span class="section-number" aria-hidden="true">
-                {sectionNumber(index)}
-              </span>
-              <SectionIcon icon={section.icon} />
-              <div>
-                <h3>
-                  <a href={sectionPath(site, locale, section.slug)}>{section.name}</a>
-                </h3>
-                <p>{section.description}</p>
+              <div class="section-card-top">
+                <SectionIcon icon={section.icon} />
+                <span class="section-number" aria-hidden="true">
+                  {sectionNumber(index)}
+                </span>
               </div>
+              <h3>
+                <a href={sectionPath(site, locale, section.slug)}>{section.name}</a>
+              </h3>
+              <p>{section.description}</p>
+              <p class="section-count">{text.section.count(postCount(section.key))}</p>
             </li>
           ))}
         </ol>
@@ -71,18 +90,23 @@ const languages = pageLanguages(
     )
   }
 
-  <section class="container block" aria-labelledby="latest-title">
-    <h2 id="latest-title">{text.home.latestPosts}</h2>
-    {
-      latest.length > 0 ? (
-        <div class="post-grid">
-          {latest.map((post) => (
-            <PostCard site={site} locale={locale} post={post} />
-          ))}
-        </div>
-      ) : (
-        <p class="empty">{text.home.noPosts}</p>
-      )
-    }
+  <section class="block latest" aria-labelledby="latest-title">
+    <div class="container">
+      <header class="block-head">
+        <h2 id="latest-title">{text.home.latestPosts}</h2>
+        <p>{text.home.latestIntro}</p>
+      </header>
+      {
+        latest.length > 0 ? (
+          <div class="post-grid">
+            {latest.map((post) => (
+              <PostCard site={site} locale={locale} post={post} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">{text.home.noPosts}</p>
+        )
+      }
+    </div>
   </section>
 </Layout>

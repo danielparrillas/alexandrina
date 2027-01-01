@@ -5,6 +5,7 @@ import Layout from '../../../layouts/Layout.astro';
 import {
   findSection,
   formatDate,
+  homePath,
   loadSite,
   localeFromParam,
   localeParam,
@@ -63,15 +64,22 @@ const updated = post.publishedAt && post.updatedAt.slice(0, 10) > post.published
   languages={languages}
   image={post.coverImage ?? undefined}
   type="article"
+  currentSection={post.section.key}
 >
   <article class="container post">
     <header class="post-header">
-      {section && (
-        <p class="post-section">
-          <a href={sectionPath(site, locale, section.slug)}>{section.name}</a>
-        </p>
-      )}
+      <nav class="breadcrumb" aria-label={text.nav.breadcrumb}>
+        <ol>
+          <li><a href={homePath(site, locale)}>{text.nav.home}</a></li>
+          {section && (
+            <li>
+              <a href={sectionPath(site, locale, section.slug)}>{section.name}</a>
+            </li>
+          )}
+        </ol>
+      </nav>
       <h1>{post.title}</h1>
+      {post.excerpt && <p class="post-excerpt">{post.excerpt}</p>}
       <p class="post-meta">
         {post.publishedAt && <time datetime={post.publishedAt}>{text.post.publishedOn(formatDate(site, locale, post.publishedAt))}</time>}
         {updated && (
@@ -87,7 +95,6 @@ const updated = post.publishedAt && post.updatedAt.slice(0, 10) > post.published
           </>
         )}
       </p>
-      {post.excerpt && <p class="post-excerpt">{post.excerpt}</p>}
     </header>
     {post.coverImage && (
       <img class="post-cover" src={mediaUrl(post.coverImage)} alt={post.coverAlt ?? ''} decoding="async" />

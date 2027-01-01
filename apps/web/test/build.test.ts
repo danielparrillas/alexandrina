@@ -198,7 +198,7 @@ describe('compilación con un solo idioma', () => {
     for (const file of site.all.filter((name) => name.endsWith('.html'))) {
       const html = site.read(file);
       expect(html, file).not.toContain('hreflang');
-      expect(html, file).not.toContain('class="languages"');
+      expect(html, file).not.toMatch(/class="languages[ "]/);
     }
     expect(site.read('sitemap.xml')).not.toContain('xhtml:link');
   }, 180_000);

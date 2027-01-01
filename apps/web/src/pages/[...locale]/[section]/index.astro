@@ -4,7 +4,7 @@ import PostCard from '../../../components/PostCard.astro';
 import SectionIcon from '../../../components/SectionIcon.astro';
 import Layout from '../../../layouts/Layout.astro';
 import { isLocale } from '@repo/shared/locales';
-import { findSection, loadSite, localeFromParam, localeParam, pageLanguages, sectionPath, t } from '../../../lib/site.ts';
+import { findSection, homePath, loadSite, localeFromParam, localeParam, pageLanguages, sectionPath, t } from '../../../lib/site.ts';
 
 export const getStaticPaths = (async () => {
   const site = await loadSite();
@@ -33,13 +33,30 @@ const translations = [
 const languages = pageLanguages(site, translations, () => path);
 ---
 
-<Layout site={site} locale={locale} title={section.name} description={section.description} path={path} languages={languages}>
+<Layout
+  site={site}
+  locale={locale}
+  title={section.name}
+  description={section.description}
+  path={path}
+  languages={languages}
+  currentSection={section.key}
+>
   <section class="page-head">
-    <div class="container section-head">
-      <SectionIcon icon={section.icon} />
-      <div>
-        <h1>{section.name}</h1>
-        <p>{section.description}</p>
+    <div class="container">
+      <nav class="breadcrumb" aria-label={text.nav.breadcrumb}>
+        <ol>
+          <li><a href={homePath(site, locale)}>{text.nav.home}</a></li>
+          <li><span aria-current="page">{section.name}</span></li>
+        </ol>
+      </nav>
+      <div class="section-head">
+        <SectionIcon icon={section.icon} />
+        <div>
+          <h1>{section.name}</h1>
+          <p>{section.description}</p>
+          <p class="section-count">{text.section.count(posts.length)}</p>
+        </div>
       </div>
     </div>
   </section>
@@ -49,7 +66,7 @@ const languages = pageLanguages(site, translations, () => path);
       posts.length > 0 ? (
         <div class="post-grid">
           {posts.map((post) => (
-            <PostCard site={site} locale={locale} post={post} />
+            <PostCard site={site} locale={locale} post={post} showSection={false} />
           ))}
         </div>
       ) : (
