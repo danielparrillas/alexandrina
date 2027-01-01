@@ -247,6 +247,22 @@ td {
   vertical-align: middle;
 }
 
+/* Contenedor de las tablas de listados: borde redondeado y desplazamiento
+   horizontal si no caben. */
+.table {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--hover);
+}
+
 th {
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -295,4 +311,78 @@ th {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* En pantallas estrechas, una tabla `.stack` pasa a una tarjeta por fila: cada
+   celda en su línea, con el nombre de la columna (`data-label`) delante. Las
+   celdas `.lead` comparten la primera línea. */
+@media (max-width: 640px) {
+  table.stack,
+  table.stack tbody,
+  table.stack tr,
+  table.stack td {
+    display: block;
+  }
+  table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  table.stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.6rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  table.stack tbody tr:last-child {
+    border-bottom: none;
+  }
+  table.stack td {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.6rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  table.stack td.lead {
+    flex: 0 1 auto;
+    font-weight: 500;
+  }
+  table.stack td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 6.5rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  table.stack td.actions {
+    margin-top: 0.35rem;
+  }
+}
+
+/* Móvil: menos relleno para ganar ancho, y campos a 16 px para que iOS no
+   acerque la página al tocarlos. */
+@media (max-width: 760px) {
+  h1 {
+    font-size: 1.3rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+  input:not([type='checkbox'], [type='radio'], [type='color'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

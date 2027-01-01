@@ -4,16 +4,18 @@
   import { i18n } from '#lib/i18n.svelte.ts';
 
   /**
-   * Panel lateral que entra desde la derecha. Usa el `<dialog>` nativo, así que
+   * Panel lateral que entra desde la derecha (o desde la izquierda con
+   * `side="left"`, como el menú en móvil). Usa el `<dialog>` nativo, así que
    * atrapa el foco y se cierra con Escape o con clic en el fondo. Úsalo siempre
    * con `bind:open`, para que el padre sepa cuándo se cerró.
    */
   let {
     open = $bindable(false),
     title,
+    side = 'right',
     children,
     footer,
-  }: { open?: boolean; title: string; children: Snippet; footer?: Snippet } = $props();
+  }: { open?: boolean; title: string; side?: 'left' | 'right'; children: Snippet; footer?: Snippet } = $props();
 
   let dialog: HTMLDialogElement | undefined = $state();
   const titleId = $props.id();
@@ -30,7 +32,7 @@
   }
 </script>
 
-<dialog bind:this={dialog} class="sheet" aria-labelledby={titleId} onclose={() => (open = false)} {onclick}>
+<dialog bind:this={dialog} class={['sheet', side]} aria-labelledby={titleId} onclose={() => (open = false)} {onclick}>
   <div class="panel">
     <header>
       <h2 id={titleId}>{title}</h2>
@@ -57,7 +59,13 @@
     color: var(--text);
     box-shadow: var(--shadow);
   }
-  /* Entra y sale desde la derecha. `@starting-style` da el estado inicial al abrir;
+  .sheet.left {
+    margin: 0 auto 0 0;
+    border-left: 0;
+    border-right: 1px solid var(--border);
+    width: min(300px, 85vw);
+  }
+  /* Entra y sale por su lado. `@starting-style` da el estado inicial al abrir;
      `allow-discrete` mantiene el panel visible mientras se cierra. */
   .sheet {
     transform: translateX(100%);
@@ -72,6 +80,17 @@
   @starting-style {
     .sheet[open] {
       transform: translateX(100%);
+    }
+  }
+  .sheet.left {
+    transform: translateX(-100%);
+  }
+  .sheet.left[open] {
+    transform: none;
+  }
+  @starting-style {
+    .sheet.left[open] {
+      transform: translateX(-100%);
     }
   }
   .sheet::backdrop {
@@ -91,7 +110,8 @@
   }
   /* Con «reducir movimiento» se desvanece en lugar de deslizarse. */
   @media (prefers-reduced-motion: reduce) {
-    .sheet {
+    .sheet,
+    .sheet.left {
       transform: none;
       opacity: 0;
       transition:
@@ -103,7 +123,8 @@
       opacity: 1;
     }
     @starting-style {
-      .sheet[open] {
+      .sheet[open],
+      .sheet.left[open] {
         transform: none;
         opacity: 0;
       }

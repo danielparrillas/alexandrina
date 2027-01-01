@@ -375,6 +375,7 @@
 <style>
   .preview {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     padding: 1rem 1.25rem;
@@ -392,6 +393,7 @@
   .preview div {
     display: grid;
     flex: 1;
+    min-width: 12rem;
   }
   .preview-badge {
     padding: 0.15rem 0.6rem;

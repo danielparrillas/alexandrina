@@ -40,6 +40,7 @@ export const es = {
     userMenu: 'Menú de usuario',
     collapse: 'Contraer menú',
     expand: 'Expandir menú',
+    openMenu: 'Abrir menú',
   },
   login: {
     title: 'Acceso al panel',

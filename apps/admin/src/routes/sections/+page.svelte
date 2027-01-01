@@ -69,32 +69,34 @@
   {#if sections.length === 0}
     <p class="muted">{i18n.t.sections.empty}</p>
   {:else}
-    <table>
-      <thead>
-        <tr>
-          <th>{i18n.t.sections.icon}</th>
-          <th>{i18n.t.sections.name}</th>
-          <th>{i18n.t.sections.key}</th>
-          <th>{i18n.t.sections.order}</th>
-          <th></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each sections as section (section.id)}
-          {@render row(section)}
-        {/each}
-      </tbody>
-    </table>
+    <div class="table">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th>{i18n.t.sections.icon}</th>
+            <th>{i18n.t.sections.name}</th>
+            <th>{i18n.t.sections.key}</th>
+            <th>{i18n.t.sections.order}</th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each sections as section (section.id)}
+            {@render row(section)}
+          {/each}
+        </tbody>
+      </table>
+    </div>
   {/if}
 {/if}
 
 {#snippet row(section: Section)}
   <tr>
-    <td><SectionIconView name={section.icon} /></td>
-    <td>{name(section)}</td>
-    <td><code>{section.key}</code></td>
-    <td>{section.sortOrder}</td>
+    <td class="lead"><SectionIconView name={section.icon} /></td>
+    <td class="lead">{name(section)}</td>
+    <td data-label={i18n.t.sections.key}><code>{section.key}</code></td>
+    <td data-label={i18n.t.sections.order}>{section.sortOrder}</td>
     <td class="muted">{i18n.t.sections.posts(section.postCount)}</td>
     <td class="actions">
       <a class="btn icon-only" href="/sections/{section.id}" title={i18n.t.app.edit} aria-label="{i18n.t.app.edit}: {name(section)}">

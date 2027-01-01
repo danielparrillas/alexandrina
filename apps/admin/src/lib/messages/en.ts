@@ -42,6 +42,7 @@ export const en: Messages = {
     userMenu: 'User menu',
     collapse: 'Collapse menu',
     expand: 'Expand menu',
+    openMenu: 'Open menu',
   },
   login: {
     title: 'Admin access',

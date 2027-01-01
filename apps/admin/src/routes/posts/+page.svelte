@@ -111,7 +111,7 @@
     <p class="muted">{i18n.t.posts.empty}</p>
   {:else}
     <div class="table">
-      <table>
+      <table class="stack">
         <thead>
           <tr>
             <th>{i18n.t.posts.columns.title}</th>
@@ -126,7 +126,7 @@
               <td>
                 <a class="title" href="/posts/{post.id}">{postTitle(post.translations, i18n.locale) || i18n.t.posts.untitled}</a>
               </td>
-              <td class="muted">{sectionName(post.sectionId)}</td>
+              <td class="muted lead">{sectionName(post.sectionId)}</td>
               <td>
                 <!-- El flex va dentro: en la celda rompería el borde de la fila. -->
                 <span class="langs">
@@ -137,7 +137,7 @@
                   {/each}
                 </span>
               </td>
-              <td class="muted date">{formatDate(post.updatedAt)}</td>
+              <td class="muted date lead">{formatDate(post.updatedAt)}</td>
             </tr>
           {/each}
         </tbody>
@@ -168,19 +168,21 @@
   .inline select {
     width: auto;
   }
-  .table {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow-x: auto;
+  /* Sin ancho mínimo, el buscador se encoge hasta desaparecer al lado de los filtros. */
+  .filters input {
+    min-width: 12rem;
   }
-  .table table {
-    background: var(--surface);
-  }
-  .table tbody tr:last-child td {
-    border-bottom: none;
-  }
-  .table tbody tr:hover {
-    background: var(--hover);
+  @media (max-width: 640px) {
+    .filters .inline,
+    .filters .btn {
+      flex: 1 1 100%;
+    }
+    .filters .inline select {
+      flex: 1;
+    }
+    .filters .btn {
+      justify-content: center;
+    }
   }
   .title {
     font-weight: 500;

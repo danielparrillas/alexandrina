@@ -21,6 +21,7 @@
   import { preferences } from '#lib/preferences.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
   import { site } from '#lib/site.svelte.ts';
+  import MobileNav from '#lib/components/MobileNav.svelte';
   import Toaster from '#lib/components/Toaster.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -64,6 +65,7 @@
   });
 
   const collapsed = $derived(preferences.sidebarCollapsed);
+  const visibleNav = $derived(nav.filter((item) => !item.adminOnly || session.isAdmin));
 
   // Ruta de navegación: Inicio › sección › página. Sale de la ruta de SvelteKit,
   // así que una página nueva solo necesita su entrada aquí o en `nav`.
@@ -166,7 +168,7 @@
         <span class="label">{i18n.t.app.documentTitle(site.name)}</span>
       </a>
       <nav class="menu" aria-label={i18n.t.nav.menu}>
-        {#each nav.filter((item) => !item.adminOnly || session.isAdmin) as item (item.href)}
+        {#each visibleNav as item (item.href)}
           <a
             href={item.href}
             class={{ active: isActive(item.href) }}
@@ -191,6 +193,11 @@
     </aside>
     <div class="main">
       <header>
+        <MobileNav
+          title={i18n.t.app.documentTitle(site.name)}
+          path={page.url.pathname}
+          items={visibleNav.map((item) => ({ href: item.href, label: item.label(), icon: item.icon, active: isActive(item.href) }))}
+        />
         <nav class="breadcrumb" aria-label={i18n.t.nav.breadcrumb}>
           <ol>
             {#each breadcrumbs as crumb, index (crumb.href)}
@@ -354,6 +361,7 @@
   }
   .breadcrumb {
     min-width: 0;
+    margin-right: auto;
   }
   .breadcrumb ol {
     display: flex;
@@ -494,23 +502,52 @@
   .language {
     width: auto;
   }
+  /* En pantallas estrechas la barra lateral se oculta: el menú se abre con el
+     botón de la cabecera (MobileNav). El mismo corte está en MobileNav.svelte. */
   @media (max-width: 760px) {
     .shell,
     .shell.collapsed {
       grid-template-columns: 1fr;
     }
     aside {
-      position: static;
-      height: auto;
-    }
-    .collapsed .label {
-      display: inline;
-    }
-    .toggle {
       display: none;
+    }
+    header {
+      gap: 0.5rem;
+      padding: 0 1rem;
+    }
+    /* Solo las dos últimas migas, en una línea: la cabecera mide 48 px. */
+    .breadcrumb ol {
+      flex-wrap: nowrap;
+    }
+    .breadcrumb li:not(:nth-last-child(-n + 2)),
+    .breadcrumb li:nth-last-child(2) > :global(svg) {
+      display: none;
+    }
+    .breadcrumb li {
+      min-width: 0;
+    }
+    .breadcrumb li:last-child span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .breadcrumb li:last-child span :global(svg) {
+      vertical-align: -2px;
+      margin-right: 0.35rem;
+    }
+    .user-button {
+      padding: 0.15rem;
     }
     .user-name {
       display: none;
+    }
+    .dropdown {
+      max-width: calc(100vw - 2rem);
+    }
+    main {
+      padding: 1rem;
     }
   }
 </style>

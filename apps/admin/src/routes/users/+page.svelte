@@ -97,33 +97,35 @@
 {:else}
   {#if error}<div class="alert error" role="alert">{error}</div>{/if}
 
-  <table>
-    <thead>
-      <tr>
-        <th>{i18n.t.users.name}</th>
-        <th>{i18n.t.users.email}</th>
-        <th>{i18n.t.users.role}</th>
-        <th>{i18n.t.users.status}</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each users as user (user.id)}
-        {@render row(user)}
-      {/each}
-    </tbody>
-  </table>
+  <div class="table">
+    <table class="stack">
+      <thead>
+        <tr>
+          <th>{i18n.t.users.name}</th>
+          <th>{i18n.t.users.email}</th>
+          <th>{i18n.t.users.role}</th>
+          <th>{i18n.t.users.status}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each users as user (user.id)}
+          {@render row(user)}
+        {/each}
+      </tbody>
+    </table>
+  </div>
 {/if}
 
 {#snippet row(user: User)}
   <tr class={{ inactive: !user.isActive }}>
-    <td>
+    <td class="lead">
       {user.name}
       {#if user.id === session.user?.id}<span class="badge">{i18n.t.users.you}</span>{/if}
     </td>
-    <td>{user.email}</td>
-    <td><span class={{ badge: true, admin: user.role === 'ADMIN' }}>{i18n.t.roles[user.role]}</span></td>
-    <td>
+    <td class="email">{user.email}</td>
+    <td class="lead"><span class={{ badge: true, admin: user.role === 'ADMIN' }}>{i18n.t.roles[user.role]}</span></td>
+    <td class="lead">
       <span class={{ badge: true, success: user.isActive, danger: !user.isActive }}>
         {user.isActive ? i18n.t.users.active : i18n.t.users.inactive}
       </span>
@@ -218,6 +220,11 @@
   }
   .actions .btn + .btn {
     margin-left: 0.35rem;
+  }
+  @media (max-width: 640px) {
+    .email {
+      color: var(--muted);
+    }
   }
   tr.inactive td {
     color: var(--muted);
