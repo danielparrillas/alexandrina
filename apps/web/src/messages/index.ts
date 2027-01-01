@@ -19,9 +19,6 @@ export type Messages = {
     sections: string;
     latestPosts: string;
     noPosts: string;
-    exploreSections: string;
-    sectionsIntro: string;
-    latestIntro: string;
   };
   section: {
     empty: string;
@@ -34,7 +31,6 @@ export type Messages = {
     by: (author: string) => string;
     backToSection: (section: string) => string;
     videoFallbackTitle: string;
-    read: string;
   };
   footer: {
     contact: string;

@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '@repo/shared/locales';
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import { themeVariables } from '../lib/colors.ts';
@@ -70,32 +71,21 @@ const holder = settings.copyrightHolder ?? siteName;
     {canonical && <meta property="og:url" content={canonical} />}
     {ogImageKey && <meta property="og:image" content={mediaUrl(ogImageKey)} />}
     <meta name="twitter:card" content={ogImageKey ? 'summary_large_image' : 'summary'} />
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
   </head>
   <body style={themeVariables(settings.colorPrimary, settings.colorAccent)}>
     <a class="skip-link" href="#main">{text.nav.skipToContent}</a>
     <header class="site-header">
-      <div class="container header-top">
+      <div class="container masthead">
         <a class="brand" href={homePath(site, locale)}>
-          {
-            settings.logo ? (
-              <img src={mediaUrl(settings.logo)} alt={siteName} />
-            ) : (
-              <>
-                <span class="brand-mark" aria-hidden="true">
-                  {siteName.charAt(0)}
-                </span>
-                <span class="brand-name">{siteName}</span>
-              </>
-            )
-          }
+          {settings.logo ? <img src={mediaUrl(settings.logo)} alt={siteName} /> : <span class="brand-name">{siteName}</span>}
         </a>
         {multilingual && <LanguageSwitcher locale={locale} links={languages.switcher} />}
       </div>
       {
         sections.length > 0 && (
           <nav class="main-nav" aria-label={text.nav.sections}>
-            <div class="container">
-            <ul>
+            <ul class="container">
               {sections.map((section) => (
                 <li>
                   <a
@@ -107,7 +97,6 @@ const holder = settings.copyrightHolder ?? siteName;
                 </li>
               ))}
             </ul>
-            </div>
           </nav>
         )
       }

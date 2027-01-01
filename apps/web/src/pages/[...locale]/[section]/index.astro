@@ -23,6 +23,7 @@ const section = findSection(site, locale, Astro.props.key);
 if (!section) throw new Error(`Sección desconocida: ${Astro.props.key}`);
 
 const posts = (site.posts[locale] ?? []).filter((post) => post.section.key === section.key);
+const [lead, ...rest] = posts;
 const path = sectionPath(site, locale, section.slug);
 const translations = [
   { locale, path },
@@ -42,33 +43,32 @@ const languages = pageLanguages(site, translations, () => path);
   languages={languages}
   currentSection={section.key}
 >
-  <section class="page-head">
-    <div class="container">
-      <nav class="breadcrumb" aria-label={text.nav.breadcrumb}>
-        <ol>
-          <li><a href={homePath(site, locale)}>{text.nav.home}</a></li>
-          <li><span aria-current="page">{section.name}</span></li>
-        </ol>
-      </nav>
-      <div class="section-head">
-        <SectionIcon icon={section.icon} />
-        <div>
-          <h1>{section.name}</h1>
-          <p>{section.description}</p>
-          <p class="section-count">{text.section.count(posts.length)}</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <header class="container page-head">
+    <nav class="breadcrumb" aria-label={text.nav.breadcrumb}>
+      <ol>
+        <li><a href={homePath(site, locale)}>{text.nav.home}</a></li>
+        <li><span aria-current="page">{section.name}</span></li>
+      </ol>
+    </nav>
+    <SectionIcon icon={section.icon} />
+    <h1>{section.name}</h1>
+    <p class="page-head-description">{section.description}</p>
+    <p class="section-count">{text.section.count(posts.length)}</p>
+  </header>
   <section class="container block" aria-labelledby="posts-title">
     <h2 id="posts-title" class="visually-hidden">{text.section.posts}</h2>
     {
-      posts.length > 0 ? (
-        <div class="post-grid">
-          {posts.map((post) => (
-            <PostCard site={site} locale={locale} post={post} showSection={false} />
-          ))}
-        </div>
+      lead ? (
+        <>
+          <PostCard site={site} locale={locale} post={lead} showSection={false} lead />
+          {rest.length > 0 && (
+            <div class="post-grid">
+              {rest.map((post) => (
+                <PostCard site={site} locale={locale} post={post} showSection={false} />
+              ))}
+            </div>
+          )}
+        </>
       ) : (
         <p class="empty">{text.section.empty}</p>
       )

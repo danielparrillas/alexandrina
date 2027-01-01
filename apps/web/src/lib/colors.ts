@@ -1,6 +1,9 @@
 /** Contraste WCAG: el sitio exige al menos 4.5:1 para el texto. */
 export const MIN_CONTRAST = 4.5;
 
+/** Fondo de las páginas (`--paper` en global.css): los colores de texto se calculan contra él. */
+export const PAPER = '#FBF9F4';
+
 const DARK_TEXT = '#111827';
 const LIGHT_TEXT = '#FFFFFF';
 
@@ -40,7 +43,7 @@ export function textOn(background: string): string {
 }
 
 /**
- * El color de marca usado como texto sobre `background` (enlaces sobre blanco).
+ * El color de marca usado como texto sobre `background` (enlaces sobre el papel).
  * Si no llega a 4.5:1, se oscurece o aclara hasta llegar.
  */
 export function readableColor(color: string, background: string): string {
@@ -57,7 +60,7 @@ export function readableColor(color: string, background: string): string {
 
 /** Variables CSS de la marca, con el texto calculado para cada fondo. */
 export function themeVariables(primary: string, accent: string): string {
-  const page = '#FFFFFF';
+  const page = PAPER;
   return [
     `--primary: ${primary}`,
     `--on-primary: ${textOn(primary)}`,

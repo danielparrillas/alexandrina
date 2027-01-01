@@ -344,6 +344,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource-variable/newsreader':
+        specifier: 6.0.3
+        version: 6.0.3
       '@repo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -1243,6 +1246,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/newsreader@6.0.3':
+    resolution: {integrity: sha512-Fnlorab32O2xWW3mfOSOHkgKdWSNQiXZmtFu6gSnStET/n8AdLNe0VV7SJOj84xpqExI7WJj33VZlrgkv3IO9A==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -4155,6 +4161,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/newsreader@6.0.3': {}
 
   '@img/colour@1.1.0': {}
 

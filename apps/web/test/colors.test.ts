@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, MIN_CONTRAST, readableColor, textOn, themeVariables } from '../src/lib/colors.ts';
+import { contrast, MIN_CONTRAST, PAPER, readableColor, textOn, themeVariables } from '../src/lib/colors.ts';
 
 const WHITE = '#FFFFFF';
 const SAMPLES = ['#777777', '#7F7F7F', '#8A8A8A', '#6B7280', '#2563EB', '#FACC15', '#FFFFFF', '#000000', '#64748B', '#22C55E', '#F97316', '#0F766E', '#E11D48', '#A3E635', '#808080'];
@@ -32,6 +32,17 @@ describe('colores', () => {
     expect(vars).toContain('--primary: #FACC15');
     expect(vars).toMatch(/--on-primary: #111827/);
     expect(vars).toMatch(/--primary-text: #[0-9A-F]{6}/);
+  });
+
+  it('calcula los colores de texto de la marca contra el papel de la página, no contra blanco', () => {
+    // #767676 llega a 4.5:1 sobre blanco pero no sobre el papel, que es algo más oscuro.
+    for (const color of [...SAMPLES, '#767676']) {
+      const vars = themeVariables(color, color);
+      for (const name of ['--primary-text', '--accent-text']) {
+        const value = vars.match(new RegExp(`${name}: (#[0-9A-F]{6})`))?.[1] ?? '';
+        expect(contrast(value, PAPER), `${name} ${color}`).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      }
+    }
   });
 });
 
