@@ -17,6 +17,7 @@
   import type { MediaItem } from '#lib/upload.ts';
   import { uploads } from '#lib/uploads.svelte.ts';
   import Dialog from './Dialog.svelte';
+  import ImagePreview from './ImagePreview.svelte';
   import Pagination from './Pagination.svelte';
   import UploadSheet from './UploadSheet.svelte';
 
@@ -54,6 +55,17 @@
   let uploadOpen = $state(false);
   let toDelete = $state<MediaItem | null>(null);
   let confirmOpen = $state(false);
+  let preview = $state<MediaItem | null>(null);
+  let previewOpen = $state(false);
+
+  /** Al elegir, el clic elige el archivo; en la biblioteca, una imagen se ve en grande. */
+  function openThumb(item: MediaItem, type: MediaFileType) {
+    if (onpick) onpick(item);
+    else if (type === 'image') {
+      preview = item;
+      previewOpen = true;
+    }
+  }
 
   const kind = $derived(fixedKind ?? (kindFilter || undefined));
 
@@ -150,7 +162,13 @@
 
 {#snippet card(item: MediaItem, file: ReturnType<typeof describe>)}
   <li class="file {file.type}">
-    <button type="button" class="thumb" disabled={!onpick} onclick={() => onpick?.(item)} title={item.originalName}>
+    <button
+      type="button"
+      class="thumb"
+      disabled={!onpick && file.type !== 'image'}
+      onclick={() => openThumb(item, file.type)}
+      title={onpick || file.type !== 'image' ? item.originalName : i18n.t.media.viewLarge(item.originalName)}
+    >
       {#if file.type === 'image'}
         <img src={mediaUrl(item.key)} alt={item.originalName} loading="lazy" />
       {:else}
@@ -187,6 +205,8 @@
     </div>
   </li>
 {/snippet}
+
+<ImagePreview bind:open={previewOpen} item={preview} oncopy={copy} />
 
 <Dialog bind:open={confirmOpen} title={i18n.t.app.delete}>
   <p>{toDelete ? i18n.t.media.deleteConfirm(toDelete.originalName) : ''}</p>

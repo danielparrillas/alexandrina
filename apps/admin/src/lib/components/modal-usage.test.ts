@@ -14,12 +14,13 @@ function svelteFiles(dir: string): string[] {
   });
 }
 
+// También los componentes que los envuelven y exponen su `open`.
 describe('uso de Dialog y Sheet', () => {
   it('toda instancia usa bind:open', () => {
     const offenders: string[] = [];
     let count = 0;
     for (const file of svelteFiles(SRC)) {
-      for (const match of readFileSync(file, 'utf8').matchAll(/<(Dialog|Sheet)\b([^>]*)>/g)) {
+      for (const match of readFileSync(file, 'utf8').matchAll(/<(Dialog|Sheet|ImagePreview|MediaPicker|UploadSheet)\b([^>]*)>/g)) {
         count++;
         if (!/\bbind:open\b/.test(match[2] ?? '')) offenders.push(`${relative(SRC, file)}: <${match[1]}${match[2]}>`);
       }

@@ -245,6 +245,9 @@ export const es = {
     deleteConfirm: (name: string) => `¿Eliminar ${name}? No se puede deshacer.`,
     copyLink: 'Copiar dirección',
     copied: 'Dirección copiada.',
+    viewLarge: (name: string) => `Ver en grande: ${name}`,
+    openOriginal: 'Abrir original',
+    dimensions: (width: number, height: number) => `${width} × ${height} px`,
     uploadedBy: 'Subido',
   },
   sections: {

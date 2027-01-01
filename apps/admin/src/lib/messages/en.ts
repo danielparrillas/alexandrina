@@ -246,6 +246,9 @@ export const en: Messages = {
     deleteConfirm: (name: string) => `Delete ${name}? This can't be undone.`,
     copyLink: 'Copy address',
     copied: 'Address copied.',
+    viewLarge: (name: string) => `View larger: ${name}`,
+    openOriginal: 'Open original',
+    dimensions: (width: number, height: number) => `${width} × ${height} px`,
     uploadedBy: 'Uploaded',
   },
   sections: {
