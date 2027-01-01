@@ -255,6 +255,14 @@ export const es = {
     deactivate: 'Desactivar',
     activate: 'Activar',
     deactivateConfirm: (name: string) => `¿Desactivar a ${name}? Perderá el acceso de inmediato.`,
+    edit: 'Editar usuario',
+    added: 'Correo autorizado.',
+    status: 'Estado',
+    emailLocked: 'El correo no se puede cambiar: si la persona usa otra cuenta, autoriza ese correo aparte.',
+    roleHints: {
+      ADMIN: 'Todo el panel: usuarios, secciones, configuración y publicar el sitio.',
+      EDITOR: 'Posts y archivos.',
+    },
     you: 'Tú',
   },
   settings: {

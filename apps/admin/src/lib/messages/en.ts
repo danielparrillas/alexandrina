@@ -256,6 +256,14 @@ export const en: Messages = {
     deactivate: 'Deactivate',
     activate: 'Activate',
     deactivateConfirm: (name: string) => `Deactivate ${name}? They will lose access immediately.`,
+    edit: 'Edit user',
+    added: 'Email authorized.',
+    status: 'Status',
+    emailLocked: "The email can't be changed: if the person uses another account, authorize that email separately.",
+    roleHints: {
+      ADMIN: 'The whole panel: users, sections, settings and publishing the site.',
+      EDITOR: 'Posts and files.',
+    },
     you: 'You',
   },
   settings: {
