@@ -221,7 +221,12 @@ export const en: Messages = {
   media: {
     title: 'Files',
     upload: 'Upload files',
-    uploading: (name: string) => `Uploading ${name}`,
+    dropHere: 'Drag your files here',
+    dropHereOne: 'Drag your file here',
+    orChoose: 'or click to choose them from your device',
+    status: { pending: 'Waiting', done: 'Uploaded' },
+    uploadedCount: (done: number, total: number) => `${done} of ${total} uploaded`,
+    continueInBackground: 'Keep going in the background',
     publicWarning: 'Files are public: anyone with the address can see them, even if the post is a draft.',
     allowed: 'JPEG, PNG, WebP or AVIF images up to 5 MB; PDF, DOCX, XLSX or PPTX documents up to 25 MB.',
     kinds: { IMAGE: 'Images', DOCUMENT: 'Documents' },

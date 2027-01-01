@@ -219,7 +219,12 @@ export const es = {
   media: {
     title: 'Archivos',
     upload: 'Subir archivos',
-    uploading: (name: string) => `Subiendo ${name}`,
+    dropHere: 'Arrastra los archivos aquí',
+    dropHereOne: 'Arrastra el archivo aquí',
+    orChoose: 'o haz clic para elegirlos en tu equipo',
+    status: { pending: 'En espera', done: 'Subido' },
+    uploadedCount: (done: number, total: number) => `${done} de ${total} subidos`,
+    continueInBackground: 'Seguir en segundo plano',
     publicWarning:
       'Los archivos son públicos: cualquiera con la dirección puede verlos, aunque el post sea un borrador.',
     allowed: 'Imágenes JPEG, PNG, WebP o AVIF de hasta 5 MB; documentos PDF, DOCX, XLSX o PPTX de hasta 25 MB.',

@@ -7,16 +7,17 @@
   import Search from '@lucide/svelte/icons/search';
   import Trash from '@lucide/svelte/icons/trash';
   import Upload from '@lucide/svelte/icons/upload';
-  import { MEDIA_FORMATS, MEDIA_KINDS, type MediaKind } from '@repo/shared/schemas';
+  import { MEDIA_KINDS, type MediaKind } from '@repo/shared/schemas';
   import { api, mediaUrl, unwrap } from '#lib/api.ts';
   import { errorText } from '#lib/errors.ts';
   import { formatBytes, formatDate, i18n } from '#lib/i18n.svelte.ts';
   import { mediaFileType, mediaFormatLabel, type MediaFileType } from '#lib/media.ts';
   import { session } from '#lib/session.svelte.ts';
   import { toast } from '#lib/toast/toast.svelte.ts';
-  import { uploadFile, type MediaItem } from '#lib/upload.ts';
+  import type { MediaItem } from '#lib/upload.ts';
   import Dialog from './Dialog.svelte';
   import Pagination from './Pagination.svelte';
+  import UploadDialog from './UploadDialog.svelte';
 
   let {
     kind: fixedKind,
@@ -49,17 +50,11 @@
   let q = $state('');
   let kindFilter = $state<MediaKind | ''>('');
   let error = $state('');
-  let uploads = $state<{ name: string; progress: number }[]>([]);
+  let uploadOpen = $state(false);
   let toDelete = $state<MediaItem | null>(null);
   let confirmOpen = $state(false);
 
   const kind = $derived(fixedKind ?? (kindFilter || undefined));
-  const accept = $derived(
-    Object.entries(MEDIA_FORMATS)
-      .filter(([, format]) => !kind || format.kind === kind)
-      .map(([ext]) => `.${ext}`)
-      .join(','),
-  );
 
   async function load() {
     try {
@@ -88,27 +83,15 @@
     load();
   }
 
-  async function upload(event: Event) {
-    const input = event.currentTarget as HTMLInputElement;
-    const files = [...(input.files ?? [])];
-    input.value = '';
-    for (const file of files) {
-      const entry = { name: file.name, progress: 0 };
-      uploads.push(entry);
-      const tracked = uploads[uploads.length - 1];
-      try {
-        const created = await uploadFile(file, (fraction) => {
-          if (tracked) tracked.progress = fraction;
-        });
-        if (onpick && files.length === 1) onpick(created);
-      } catch (e) {
-        toast.error(`${file.name}: ${errorText(e)}`);
-      } finally {
-        uploads = uploads.filter((u) => u !== tracked);
-      }
+  /** Cada archivo subido aparece enseguida; al elegir uno para un post, se usa ese. */
+  function uploaded(item: MediaItem) {
+    if (onpick) {
+      uploadOpen = false;
+      onpick(item);
+      return;
     }
     page = 1;
-    await load();
+    load();
   }
 
   async function remove() {
@@ -142,20 +125,13 @@
     {/if}
     <button class="btn" type="submit">{i18n.t.app.search}</button>
   </form>
-  <label class="btn primary upload">
+  <button type="button" class="btn primary upload" onclick={() => (uploadOpen = true)}>
     <Upload size={16} />
     {i18n.t.media.upload}
-    <input type="file" multiple={!onpick} {accept} onchange={upload} class="visually-hidden" />
-  </label>
+  </button>
 </div>
-<p class="hint">{i18n.t.media.allowed} {i18n.t.media.publicWarning}</p>
 
-{#each uploads as item (item)}
-  <div class="progress">
-    <span>{i18n.t.media.uploading(item.name)}</span>
-    <progress max="1" value={item.progress}></progress>
-  </div>
-{/each}
+<UploadDialog bind:open={uploadOpen} {kind} multiple={!onpick} onuploaded={uploaded} />
 
 {#if error}<div class="alert error" role="alert">{error}</div>{/if}
 
@@ -274,16 +250,6 @@
       flex: 1 1 100%;
       justify-content: center;
     }
-  }
-  .progress {
-    display: grid;
-    grid-template-columns: 1fr 200px;
-    gap: 1rem;
-    align-items: center;
-    margin: 0.5rem 0;
-  }
-  progress {
-    width: 100%;
   }
   .grid {
     list-style: none;
