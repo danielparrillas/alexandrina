@@ -2,7 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { renderMarkdown } from '@repo/shared/markdown';
 import Layout from '../../../layouts/Layout.astro';
+import { breadcrumbLd, postLd, shareImageType } from '../../../lib/seo.ts';
 import {
+  absoluteUrl,
   findSection,
   formatDate,
   homePath,
@@ -14,6 +16,7 @@ import {
   pageLanguages,
   postPath,
   sectionPath,
+  siteIdentity,
   t,
   type PageLink,
 } from '../../../lib/site.ts';
@@ -52,6 +55,28 @@ const languages = pageLanguages(site, translations, (code) => {
 });
 
 const html = renderMarkdown(post.content, { mediaUrl: mediaBase, videoFallbackTitle: text.post.videoFallbackTitle });
+const identity = siteIdentity(site, locale);
+const url = absoluteUrl(path);
+const cover = post.coverImage ? { key: post.coverImage, alt: post.coverAlt || post.title } : undefined;
+const jsonLd = [
+  postLd({
+    headline: post.title,
+    description: post.excerpt ?? undefined,
+    url,
+    image: cover && shareImageType(cover.key) ? mediaUrl(cover.key) : undefined,
+    datePublished: post.publishedAt ?? undefined,
+    dateModified: post.updatedAt,
+    author: post.author ?? undefined,
+    section: section?.name,
+    inLanguage: locale,
+    site: identity,
+  }),
+  breadcrumbLd([
+    { name: text.nav.home, url: identity.url },
+    ...(section ? [{ name: section.name, url: absoluteUrl(sectionPath(site, locale, section.slug)) }] : []),
+    { name: post.title, url },
+  ]),
+];
 const updated = post.publishedAt && post.updatedAt.slice(0, 10) > post.publishedAt.slice(0, 10) ? post.updatedAt : undefined;
 ---
 
@@ -62,9 +87,16 @@ const updated = post.publishedAt && post.updatedAt.slice(0, 10) > post.published
   description={post.excerpt ?? undefined}
   path={path}
   languages={languages}
-  image={post.coverImage ?? undefined}
+  image={cover}
   type="article"
+  article={{
+    publishedTime: post.publishedAt ?? undefined,
+    modifiedTime: post.updatedAt,
+    section: section?.name,
+    author: post.author ?? undefined,
+  }}
   currentSection={post.section.key}
+  jsonLd={jsonLd}
 >
   <article class="container post article">
     <header class="post-header">

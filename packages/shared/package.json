@@ -9,7 +9,8 @@
     "./markdown": "./src/markdown.ts",
     "./locales": "./src/locales.ts",
     "./icons": "./src/icons.ts",
-    "./colors": "./src/colors.ts"
+    "./colors": "./src/colors.ts",
+    "./brand-mark": "./src/brand-mark.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

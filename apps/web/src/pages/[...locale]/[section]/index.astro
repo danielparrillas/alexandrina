@@ -4,7 +4,19 @@ import PostCard from '../../../components/PostCard.astro';
 import SectionIcon from '../../../components/SectionIcon.astro';
 import Layout from '../../../layouts/Layout.astro';
 import { isLocale } from '@repo/shared/locales';
-import { findSection, homePath, loadSite, localeFromParam, localeParam, pageLanguages, sectionPath, t } from '../../../lib/site.ts';
+import { breadcrumbLd, pageLd } from '../../../lib/seo.ts';
+import {
+  absoluteUrl,
+  findSection,
+  homePath,
+  loadSite,
+  localeFromParam,
+  localeParam,
+  pageLanguages,
+  sectionPath,
+  siteIdentity,
+  t,
+} from '../../../lib/site.ts';
 
 export const getStaticPaths = (async () => {
   const site = await loadSite();
@@ -32,6 +44,14 @@ const translations = [
   ),
 ];
 const languages = pageLanguages(site, translations, () => path);
+const identity = siteIdentity(site, locale);
+const jsonLd = [
+  pageLd({ type: 'CollectionPage', name: section.name, description: section.description, url: absoluteUrl(path), inLanguage: locale, site: identity }),
+  breadcrumbLd([
+    { name: text.nav.home, url: identity.url },
+    { name: section.name, url: absoluteUrl(path) },
+  ]),
+];
 ---
 
 <Layout
@@ -42,6 +62,7 @@ const languages = pageLanguages(site, translations, () => path);
   path={path}
   languages={languages}
   currentSection={section.key}
+  jsonLd={jsonLd}
 >
   <header class="container page-head">
     <nav class="breadcrumb" aria-label={text.nav.breadcrumb}>

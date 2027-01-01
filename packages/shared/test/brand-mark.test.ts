@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandMarkForeground, brandMarkSvg, brandMarkUrl } from './brand-mark.ts';
+import { brandMarkForeground, brandMarkSvg, brandMarkUrl } from '../src/brand-mark.ts';
 
 describe('brandMarkForeground', () => {
   it('usa trazo blanco sobre colores oscuros y tinta sobre colores claros', () => {

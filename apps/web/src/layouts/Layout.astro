@@ -4,6 +4,7 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import { themeVariables } from '@repo/shared/colors';
+import { jsonLdHtml, ogLocale, pickShareImage, shareImageType, type JsonLd, type ShareImage } from '../lib/seo.ts';
 import {
   aboutLocales,
   aboutPath,
@@ -11,6 +12,7 @@ import {
   homePath,
   localized,
   mediaUrl,
+  regionalFormat,
   sectionPath,
   t,
   type PageLanguages,
@@ -26,13 +28,19 @@ type Props = {
   /** Dirección canónica. `null` en la página 404, que no se indexa. */
   path: string | null;
   languages: PageLanguages;
-  image?: string;
+  /** Imagen para compartir; si no es PNG ni JPG se usa la del sitio, y si tampoco, ninguna. */
+  image?: ShareImage | undefined;
   type?: 'website' | 'article';
+  /** Datos del post para `article:*`. */
+  article?: { publishedTime?: string | undefined; modifiedTime: string; section?: string | undefined; author?: string | undefined };
+  /** Datos estructurados de la página (schema.org). */
+  jsonLd?: JsonLd[];
   /** Clave de la sección de la página, para marcarla en el menú. */
   currentSection?: string;
 };
 
-const { site, locale, title, description, path, languages, image, type = 'website', currentSection } = Astro.props;
+const { site, locale, title, description, path, languages, image, type = 'website', article, jsonLd = [], currentSection } =
+  Astro.props;
 const { settings } = site;
 const text = t(locale);
 
@@ -43,7 +51,11 @@ const multilingual = site.locales.length > 1;
 const canonical = path === null ? undefined : absoluteUrl(path);
 const hreflang = multilingual && path !== null ? languages.translations : [];
 const xDefault = hreflang.find((link) => link.locale === site.defaultLocale);
-const ogImageKey = image ?? settings.ogImage;
+const shareImage = pickShareImage(image, settings.ogImage ? { key: settings.ogImage, alt: siteName } : undefined);
+const shareImageUrl = shareImage ? mediaUrl(shareImage.key) : undefined;
+// Las demás traducciones de esta página, para `og:locale:alternate`.
+const otherLocales = path === null ? [] : languages.translations.filter((link) => link.locale !== locale).map((link) => link.locale);
+const faviconUrl = settings.favicon ? mediaUrl(settings.favicon) : '/favicon.svg';
 const sections = site.sections[locale] ?? [];
 const footerText = localized(site, settings.footerText, locale);
 const hasAbout = aboutLocales(site).includes(locale);
@@ -62,15 +74,47 @@ const holder = settings.copyrightHolder ?? siteName;
     {canonical && <link rel="canonical" href={canonical} />}
     {hreflang.map((link) => <link rel="alternate" hreflang={link.locale} href={absoluteUrl(link.path)} />)}
     {xDefault && <link rel="alternate" hreflang="x-default" href={absoluteUrl(xDefault.path)} />}
-    {settings.favicon && <link rel="icon" href={mediaUrl(settings.favicon)} />}
+    <link rel="icon" href={faviconUrl} type={settings.favicon ? undefined : 'image/svg+xml'} />
+    {settings.favicon && shareImageType(settings.favicon) && <link rel="apple-touch-icon" href={faviconUrl} />}
+    <meta name="theme-color" content={settings.colorPrimary} />
+    {article?.author && <meta name="author" content={article.author} />}
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title ?? siteName} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:locale" content={locale} />
+    <meta property="og:locale" content={ogLocale(regionalFormat(site, locale))} />
+    {otherLocales.map((code) => <meta property="og:locale:alternate" content={ogLocale(regionalFormat(site, code))} />)}
     {canonical && <meta property="og:url" content={canonical} />}
-    {ogImageKey && <meta property="og:image" content={mediaUrl(ogImageKey)} />}
-    <meta name="twitter:card" content={ogImageKey ? 'summary_large_image' : 'summary'} />
+    {
+      shareImage && shareImageUrl && (
+        <>
+          <meta property="og:image" content={shareImageUrl} />
+          <meta property="og:image:type" content={shareImageType(shareImage.key)} />
+          <meta property="og:image:alt" content={shareImage.alt} />
+        </>
+      )
+    }
+    {
+      article && (
+        <>
+          {article.publishedTime && <meta property="article:published_time" content={article.publishedTime} />}
+          <meta property="article:modified_time" content={article.modifiedTime} />
+          {article.section && <meta property="article:section" content={article.section} />}
+        </>
+      )
+    }
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title ?? siteName} />
+    <meta name="twitter:description" content={pageDescription} />
+    {
+      shareImage && shareImageUrl && (
+        <>
+          <meta name="twitter:image" content={shareImageUrl} />
+          <meta name="twitter:image:alt" content={shareImage.alt} />
+        </>
+      )
+    }
+    {jsonLd.length > 0 && <script type="application/ld+json" set:html={jsonLdHtml(jsonLd)} />}
     <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
   </head>
   <body style={themeVariables(settings.colorPrimary, settings.colorAccent)}>

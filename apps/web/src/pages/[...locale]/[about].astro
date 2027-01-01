@@ -3,7 +3,20 @@ import type { GetStaticPaths } from 'astro';
 import { LOCALES } from '@repo/shared/locales';
 import { renderMarkdown } from '@repo/shared/markdown';
 import Layout from '../../layouts/Layout.astro';
-import { aboutLocales, aboutPath, homePath, loadSite, localeFromParam, localeParam, mediaBase, pageLanguages, t } from '../../lib/site.ts';
+import { breadcrumbLd, pageLd } from '../../lib/seo.ts';
+import {
+  aboutLocales,
+  aboutPath,
+  absoluteUrl,
+  homePath,
+  loadSite,
+  localeFromParam,
+  localeParam,
+  mediaBase,
+  pageLanguages,
+  siteIdentity,
+  t,
+} from '../../lib/site.ts';
 
 // Página «Acerca de»: una por cada idioma que tenga su propio texto en la configuración.
 export const getStaticPaths = (async () => {
@@ -23,10 +36,18 @@ const path = aboutPath(site, locale);
 // Sin texto en un idioma, no hay página: el selector lleva al inicio de ese idioma.
 const translations = aboutLocales(site).map((code) => ({ locale: code, path: aboutPath(site, code) }));
 const languages = pageLanguages(site, translations, (code) => homePath(site, code));
+const identity = siteIdentity(site, locale);
+const jsonLd = [
+  pageLd({ type: 'AboutPage', name: text.about.title, url: absoluteUrl(path), inLanguage: locale, site: identity }),
+  breadcrumbLd([
+    { name: text.nav.home, url: identity.url },
+    { name: text.about.title, url: absoluteUrl(path) },
+  ]),
+];
 const html = renderMarkdown(content, { mediaUrl: mediaBase, videoFallbackTitle: text.post.videoFallbackTitle });
 ---
 
-<Layout site={site} locale={locale} title={text.about.title} path={path} languages={languages}>
+<Layout site={site} locale={locale} title={text.about.title} path={path} languages={languages} jsonLd={jsonLd}>
   <article class="container post">
     <header class="post-header">
       <nav class="breadcrumb" aria-label={text.nav.breadcrumb}>

@@ -68,6 +68,15 @@ export function localized(
   return text?.[locale] ?? text?.[site.defaultLocale];
 }
 
+/** El sitio como editor de sus páginas, para los datos estructurados. */
+export function siteIdentity(site: SiteData, locale: Locale): { name: string; url: string; logo: string | undefined } {
+  return {
+    name: localized(site, site.settings.siteName, locale) ?? '',
+    url: absoluteUrl(homePath(site, locale)),
+    logo: site.settings.logo ? mediaUrl(site.settings.logo) : undefined,
+  };
+}
+
 // Direcciones: el idioma principal va sin prefijo, los demás con su código.
 
 function prefix(site: SiteData, locale: Locale): string {
@@ -137,8 +146,13 @@ export function pageLanguages(
   };
 }
 
+/** Formato regional del idioma (`es-SV`): fechas, y `og:locale` en los metadatos. */
+export function regionalFormat(site: SiteData, locale: Locale): string {
+  return site.settings.regionalFormats[locale] ?? LOCALES[locale].regionalFormat;
+}
+
 export function formatDate(site: SiteData, locale: Locale, iso: string): string {
-  const format = site.settings.regionalFormats[locale] ?? LOCALES[locale].regionalFormat;
+  const format = regionalFormat(site, locale);
   return new Intl.DateTimeFormat(format, { dateStyle: 'long', timeZone: site.settings.timeZone }).format(new Date(iso));
 }
 

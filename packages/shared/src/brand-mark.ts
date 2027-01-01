@@ -1,5 +1,5 @@
 /**
- * Icono del panel cuando el sitio no tiene logo o favicon propios: una hoja con
+ * Icono del panel y favicon del sitio cuando no hay logo o favicon propios: una hoja con
  * la esquina doblada sobre un cuadro del color principal del sitio. El trazo es
  * claro u oscuro según la luminancia del color, para que siempre se distinga.
  */

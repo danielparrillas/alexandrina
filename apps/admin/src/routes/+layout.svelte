@@ -18,7 +18,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { mediaUrl, setUnauthorizedHandler } from '#lib/api.ts';
-  import { brandMarkUrl } from '#lib/brand-mark.ts';
+  import { brandMarkUrl } from '@repo/shared/brand-mark';
   import { i18n, localeName } from '#lib/i18n.svelte.ts';
   import { preferences } from '#lib/preferences.svelte.ts';
   import { session } from '#lib/session.svelte.ts';

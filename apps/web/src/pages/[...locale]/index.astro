@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import PostCard from '../../components/PostCard.astro';
 import SectionIcon from '../../components/SectionIcon.astro';
 import Layout from '../../layouts/Layout.astro';
+import { websiteLd } from '../../lib/seo.ts';
 import {
   homePath,
   loadSite,
@@ -12,6 +13,7 @@ import {
   pageLanguages,
   sectionNumber,
   sectionPath,
+  siteIdentity,
   t,
 } from '../../lib/site.ts';
 
@@ -39,9 +41,16 @@ const languages = pageLanguages(
   site.locales.map((code) => ({ locale: code, path: homePath(site, code) })),
   (code) => homePath(site, code),
 );
+const jsonLd = [
+  websiteLd({
+    ...siteIdentity(site, locale),
+    description: localized(site, settings.description, locale) ?? '',
+    inLanguage: locale,
+  }),
+];
 ---
 
-<Layout site={site} locale={locale} path={path} languages={languages}>
+<Layout site={site} locale={locale} path={path} languages={languages} jsonLd={jsonLd}>
   <h1 class="visually-hidden">{siteName}</h1>
   {
     (badge || tagline) && (
