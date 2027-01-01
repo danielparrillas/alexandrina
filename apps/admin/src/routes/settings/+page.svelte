@@ -8,6 +8,7 @@
   import { i18n, localeName } from '#lib/i18n.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
   import { site } from '#lib/site.svelte.ts';
+  import { toast } from '#lib/toast/toast.svelte.ts';
 
   const LOCALIZED = ['siteName', 'shortName', 'tagline', 'badge', 'description', 'footerText'] as const;
   type LocalizedField = (typeof LOCALIZED)[number];
@@ -38,7 +39,6 @@
   let missingSections = $state<Partial<Record<string, string[]>>>({});
   let active = $state<Locale>('es');
   let error = $state('');
-  let notice = $state('');
   let invalid = $state<Set<string>>(new Set());
   let busy = $state(false);
 
@@ -113,8 +113,6 @@
     event.preventDefault();
     if (!form) return;
     busy = true;
-    error = '';
-    notice = '';
     invalid = new Set();
     try {
       const result = await unwrap(api.admin.settings.$put({ json: toSettings(form) }));
@@ -123,9 +121,9 @@
       savedLocales = [...settings.enabledLocales];
       site.setSettings(settings);
       await site.refreshStatus();
-      notice = i18n.t.app.saved;
+      toast.success(i18n.t.app.saved);
     } catch (e) {
-      error = errorText(e);
+      toast.error(errorText(e));
       invalid = invalidFields(e);
     } finally {
       busy = false;
@@ -320,8 +318,6 @@
       </div>
     </section>
 
-    {#if error}<div class="alert error" role="alert">{error}</div>{/if}
-    {#if notice}<div class="alert success" role="status">{notice}</div>{/if}
     <div class="save">
       <button type="submit" class="btn primary" disabled={busy}>{busy ? i18n.t.app.saving : i18n.t.app.save}</button>
     </div>

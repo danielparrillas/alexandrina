@@ -11,6 +11,7 @@
   import { i18n } from '#lib/i18n.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
   import { localized, site } from '#lib/site.svelte.ts';
+  import { toast } from '#lib/toast/toast.svelte.ts';
 
   type Section = InferResponseType<typeof api.admin.sections.$get, 200>['items'][number];
 
@@ -49,7 +50,7 @@
       await load();
       await site.refreshStatus();
     } catch (e) {
-      error = errorText(e);
+      toast.error(errorText(e));
     }
   }
 </script>

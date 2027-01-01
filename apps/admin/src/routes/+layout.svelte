@@ -21,6 +21,7 @@
   import { preferences } from '#lib/preferences.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
   import { site } from '#lib/site.svelte.ts';
+  import Toaster from '#lib/components/Toaster.svelte';
 
   let { children }: { children: Snippet } = $props();
 
@@ -246,6 +247,8 @@
     </div>
   </div>
 {/if}
+
+<Toaster />
 
 <style>
   .shell {

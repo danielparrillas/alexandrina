@@ -22,6 +22,8 @@ export const es = {
     retry: 'Reintentar',
     noPermission: 'Esta sección es solo para administradores.',
     unsavedChanges: 'Hay cambios sin guardar. ¿Salir de todos modos?',
+    notifications: 'Avisos',
+    dismiss: 'Cerrar aviso',
   },
   nav: {
     dashboard: 'Inicio',
@@ -131,6 +133,14 @@ export const es = {
     notCreated: 'Esta traducción aún no existe. Completa el título para crearla.',
     preview: 'Vista previa',
     write: 'Escribir',
+    fieldErrors: {
+      titleRequired: 'Escribe un título: sin él, esta traducción no se guarda.',
+      titleRequiredNew: 'Escribe el título al menos en un idioma para crear el post.',
+      slugRequired: 'Falta la dirección.',
+      slug: 'Solo minúsculas sin acentos, números y guiones (por ejemplo, mi-post).',
+      invalid: 'Revisa este campo.',
+      tab: 'Hay campos por revisar en este idioma',
+    },
     editor: {
       modes: 'Vista del editor',
       visual: 'Visual',

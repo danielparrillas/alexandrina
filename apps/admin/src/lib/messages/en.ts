@@ -24,6 +24,8 @@ export const en: Messages = {
     retry: 'Retry',
     noPermission: 'This section is for administrators only.',
     unsavedChanges: 'You have unsaved changes. Leave anyway?',
+    notifications: 'Notifications',
+    dismiss: 'Dismiss',
   },
   nav: {
     dashboard: 'Home',
@@ -133,6 +135,14 @@ export const en: Messages = {
     notCreated: "This translation doesn't exist yet. Fill in the title to create it.",
     preview: 'Preview',
     write: 'Write',
+    fieldErrors: {
+      titleRequired: "Enter a title: without it, this translation isn't saved.",
+      titleRequiredNew: 'Enter the title in at least one language to create the post.',
+      slugRequired: 'The address is missing.',
+      slug: 'Only lowercase letters without accents, numbers and hyphens (for example, my-post).',
+      invalid: 'Check this field.',
+      tab: 'Some fields in this language need attention',
+    },
     editor: {
       modes: 'Editor view',
       visual: 'Visual',

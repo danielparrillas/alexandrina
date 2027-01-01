@@ -6,6 +6,7 @@
   import { errorText, invalidFields } from '#lib/errors.ts';
   import { i18n } from '#lib/i18n.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
+  import { toast } from '#lib/toast/toast.svelte.ts';
 
   type User = InferResponseType<typeof api.admin.users.$get, 200>['items'][number];
 
@@ -34,7 +35,6 @@
   async function add(event: SubmitEvent) {
     event.preventDefault();
     busy = true;
-    error = '';
     invalid = new Set();
     try {
       // Los correos se guardan en minúsculas.
@@ -44,7 +44,7 @@
       role = 'EDITOR';
       await load();
     } catch (e) {
-      error = errorText(e);
+      toast.error(errorText(e));
       invalid = invalidFields(e);
     } finally {
       busy = false;
@@ -52,11 +52,10 @@
   }
 
   async function patch(user: User, json: { role?: AdminRole; isActive?: boolean }) {
-    error = '';
     try {
       await unwrap(api.admin.users[':id'].$patch({ param: { id: user.id }, json }));
     } catch (e) {
-      error = errorText(e);
+      toast.error(errorText(e));
     }
     await load();
   }

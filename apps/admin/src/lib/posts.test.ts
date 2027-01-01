@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentLabel, linkHref, postTitle, slugify, youtubeId } from './posts.ts';
+import { apiIssues, type DraftFields, documentLabel, draftIssues, linkHref, postTitle, slugify, youtubeId } from './posts.ts';
 
 describe('slugify', () => {
   it('quita acentos, pasa a minúsculas y separa con guiones', () => {
@@ -79,5 +79,60 @@ describe('linkHref', () => {
     expect(linkHref('data:text/html,hola')).toBeNull();
     expect(linkHref('https://')).toBeNull();
     expect(linkHref('palabra')).toBeNull();
+  });
+});
+
+const empty: DraftFields = { title: '', slug: '', excerpt: '', content: '', coverAlt: '' };
+const titled: DraftFields = { ...empty, title: 'Hola', slug: 'hola' };
+
+describe('draftIssues', () => {
+  // Regresión: un post nuevo con contenido y sin título mostraba «Revisa los campos
+  // marcados» sin marcar ningún campo (la API solo decía «falta al menos un idioma»).
+  it('marca el título cuando el texto no tiene título, en vez de descartarlo', () => {
+    const issues = draftIssues({ es: { ...empty, content: 'Texto' }, en: empty }, ['es', 'en'], true);
+    expect(issues).toEqual([{ locale: 'es', field: 'title', reason: 'required' }]);
+  });
+
+  it('un post nuevo vacío pide el título en el primer idioma dado (la pestaña actual)', () => {
+    expect(draftIssues({ es: empty, en: empty }, ['en', 'es'], true)).toEqual([
+      { locale: 'en', field: 'title', reason: 'required' },
+    ]);
+  });
+
+  it('una traducción sin nada no es un error si otra tiene título', () => {
+    expect(draftIssues({ es: titled, en: empty }, ['es', 'en'], true)).toEqual([]);
+    expect(draftIssues({ es: titled, en: empty }, ['es', 'en'], false)).toEqual([]);
+  });
+
+  it('avisa del error en otro idioma', () => {
+    const issues = draftIssues({ es: titled, en: { ...empty, excerpt: 'Summary' } }, ['es', 'en'], false);
+    expect(issues).toEqual([{ locale: 'en', field: 'title', reason: 'required' }]);
+  });
+
+  it('revisa la dirección', () => {
+    expect(draftIssues({ es: { ...titled, slug: '' } }, ['es'], false)).toEqual([
+      { locale: 'es', field: 'slug', reason: 'required' },
+    ]);
+    expect(draftIssues({ es: { ...titled, slug: 'Mi Post' } }, ['es'], false)).toEqual([
+      { locale: 'es', field: 'slug', reason: 'slug' },
+    ]);
+  });
+});
+
+describe('apiIssues', () => {
+  it('reparte las rutas de la API por idioma y campo', () => {
+    expect(apiIssues(['translations.en.slug', 'author', 'coverImage'])).toEqual([
+      { locale: 'en', field: 'slug', reason: 'invalid' },
+      { locale: null, field: 'author', reason: 'invalid' },
+      { locale: null, field: 'coverImage', reason: 'invalid' },
+    ]);
+  });
+
+  it('en la petición de una sola traducción, el campo es de ese idioma', () => {
+    expect(apiIssues(['slug'], 'en')).toEqual([{ locale: 'en', field: 'slug', reason: 'invalid' }]);
+  });
+
+  it('un idioma desconocido en la ruta no se toma como idioma', () => {
+    expect(apiIssues(['translations.xx.slug'])[0]?.locale).toBeNull();
   });
 });

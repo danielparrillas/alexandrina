@@ -12,6 +12,7 @@
   import { slugify } from '#lib/posts.ts';
   import { session } from '#lib/session.svelte.ts';
   import { site } from '#lib/site.svelte.ts';
+  import { toast } from '#lib/toast/toast.svelte.ts';
 
   type Section = InferResponseType<typeof api.admin.sections.$get, 200>['items'][number];
   type Translation = { slug: string; name: string; description: string };
@@ -97,7 +98,6 @@
     event.preventDefault();
     if (!form) return;
     busy = true;
-    error = '';
     invalid = new Set();
     const body = { icon: form.icon, sortOrder: form.sortOrder, translations: form.translations };
     try {
@@ -107,9 +107,10 @@
           api.admin.sections.$post({ json: { ...body, key: form.key || slugify(form.translations[defaultLocale]?.name ?? '') } }),
         );
       await site.refreshStatus();
+      toast.success(i18n.t.app.saved);
       await goto('/sections');
     } catch (e) {
-      error = errorText(e);
+      toast.error(errorText(e));
       invalid = invalidFields(e);
       const firstLocale = [...invalid].map((p) => p.split('.')[1]).find((l) => locales.some((x) => x === l));
       const locale = locales.find((l) => l === firstLocale);
@@ -144,7 +145,6 @@
   {:else if !form}
     <p class="muted">{i18n.t.app.loading}</p>
   {:else}
-    {#if error}<div class="alert error" role="alert">{error}</div>{/if}
     <section class="card">
       <div class="grid-2">
         <div class="field">

@@ -1,5 +1,5 @@
-import type { Locale } from '@repo/shared/locales';
-import { YOUTUBE_ID_PATTERN } from '@repo/shared/schemas';
+import { type Locale, localeSchema } from '@repo/shared/locales';
+import { slugSchema, YOUTUBE_ID_PATTERN } from '@repo/shared/schemas';
 
 /** Título en el idioma del panel; si no existe, el de cualquier traducción. */
 export function postTitle(translations: Partial<Record<string, { title: string }>>, preferred: Locale): string {
@@ -64,4 +64,63 @@ export function linkHref(input: string): string | null {
   // Sin esquema: tiene que parecer un dominio (algo.tld), no `javascript:…` ni texto suelto.
   if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(value)) return `https://${value}`;
   return null;
+}
+
+/** Campos de una traducción tal como los edita el panel. */
+export type DraftFields = { title: string; slug: string; excerpt: string; content: string; coverAlt: string };
+
+/**
+ * Un campo con error. `locale` es `null` en los campos comunes (sección, autor,
+ * portada). `reason` elige el texto: falta, dirección mal escrita o lo rechazó la API.
+ */
+export type FieldIssue = { locale: Locale | null; field: string; reason: 'required' | 'slug' | 'invalid' };
+
+function hasText(draft: DraftFields): boolean {
+  return [draft.title, draft.excerpt, draft.content, draft.coverAlt].some((value) => value.trim() !== '');
+}
+
+/**
+ * Errores que se ven antes de guardar. Un idioma sin título no se guarda: si ya
+ * tiene texto, se avisa en vez de descartarlo en silencio. Un post nuevo necesita
+ * al menos un idioma con título; el aviso va en el primero de `locales`.
+ */
+export function draftIssues(
+  drafts: Partial<Record<Locale, DraftFields>>,
+  locales: readonly Locale[],
+  isNew: boolean,
+): FieldIssue[] {
+  const issues: FieldIssue[] = [];
+  let titled = false;
+  for (const locale of locales) {
+    const draft = drafts[locale];
+    if (!draft) continue;
+    if (!draft.title.trim()) {
+      if (hasText(draft)) issues.push({ locale, field: 'title', reason: 'required' });
+      continue;
+    }
+    titled = true;
+    if (!draft.slug.trim()) issues.push({ locale, field: 'slug', reason: 'required' });
+    else if (!slugSchema.safeParse(draft.slug).success) issues.push({ locale, field: 'slug', reason: 'slug' });
+  }
+  const first = locales[0];
+  if (isNew && !titled && issues.length === 0 && first) issues.push({ locale: first, field: 'title', reason: 'required' });
+  return issues;
+}
+
+/**
+ * Rutas de error de la API → campos. `translations.es.slug` es el slug en español;
+ * una ruta sin idioma es un campo común. `locale` indica a qué idioma pertenece la
+ * petición de una sola traducción.
+ */
+export function apiIssues(paths: Iterable<string>, locale: Locale | null = null): FieldIssue[] {
+  const issues: FieldIssue[] = [];
+  for (const path of paths) {
+    const match = path.match(/^translations\.([^.]+)\.(\w+)/);
+    const pathLocale = localeSchema.safeParse(match?.[1]);
+    if (pathLocale.success && match?.[2]) issues.push({ locale: pathLocale.data, field: match[2], reason: 'invalid' });
+    else if (locale && /^(slug|title|excerpt|content|coverAlt|status)\b/.test(path)) {
+      issues.push({ locale, field: path.split('.')[0] ?? path, reason: 'invalid' });
+    } else issues.push({ locale: null, field: path.split('.')[0] ?? path, reason: 'invalid' });
+  }
+  return issues;
 }

@@ -6,6 +6,7 @@
   import { errorText } from '#lib/errors.ts';
   import { formatBytes, formatDate, i18n } from '#lib/i18n.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
+  import { toast } from '#lib/toast/toast.svelte.ts';
   import { uploadFile, type MediaItem } from '#lib/upload.ts';
   import Dialog from './Dialog.svelte';
   import Pagination from './Pagination.svelte';
@@ -27,7 +28,6 @@
   let q = $state('');
   let kindFilter = $state<MediaKind | ''>('');
   let error = $state('');
-  let notice = $state('');
   let uploads = $state<{ name: string; progress: number }[]>([]);
   let toDelete = $state<MediaItem | null>(null);
   let confirmOpen = $state(false);
@@ -71,7 +71,6 @@
     const input = event.currentTarget as HTMLInputElement;
     const files = [...(input.files ?? [])];
     input.value = '';
-    error = '';
     for (const file of files) {
       const entry = { name: file.name, progress: 0 };
       uploads.push(entry);
@@ -82,7 +81,7 @@
         });
         if (onpick && files.length === 1) onpick(created);
       } catch (e) {
-        error = `${file.name}: ${errorText(e)}`;
+        toast.error(`${file.name}: ${errorText(e)}`);
       } finally {
         uploads = uploads.filter((u) => u !== tracked);
       }
@@ -97,15 +96,14 @@
       await unwrap(api.admin.media[':id'].$delete({ param: { id: toDelete.id } }));
       await load();
     } catch (e) {
-      error = errorText(e);
+      toast.error(errorText(e));
     }
     confirmOpen = false;
   }
 
   async function copy(item: MediaItem) {
     await navigator.clipboard.writeText(mediaUrl(item.key));
-    notice = i18n.t.media.copied;
-    setTimeout(() => (notice = ''), 2000);
+    toast.success(i18n.t.media.copied);
   }
 </script>
 
@@ -138,7 +136,6 @@
 {/each}
 
 {#if error}<div class="alert error" role="alert">{error}</div>{/if}
-{#if notice}<div class="alert success" role="status">{notice}</div>{/if}
 
 {#if items.length === 0}
   <p class="muted">{i18n.t.media.empty}</p>

@@ -2,12 +2,15 @@
   import type { Locale } from '@repo/shared/locales';
   import type { PostStatus } from '@repo/shared/schemas';
   import type { InferResponseType } from 'hono/client';
+  import CircleAlert from '@lucide/svelte/icons/circle-alert';
+  import { tick } from 'svelte';
   import { beforeNavigate, goto } from '$app/navigation';
   import { api, MEDIA_URL, unwrap } from '#lib/api.ts';
   import { errorText, invalidFields } from '#lib/errors.ts';
   import { i18n, localeName } from '#lib/i18n.svelte.ts';
-  import { slugify } from '#lib/posts.ts';
+  import { apiIssues, draftIssues, type FieldIssue, slugify } from '#lib/posts.ts';
   import { session } from '#lib/session.svelte.ts';
+  import { toast } from '#lib/toast/toast.svelte.ts';
   import { localized, site } from '#lib/site.svelte.ts';
   import ContentEditor from './ContentEditor.svelte';
   import Dialog from './Dialog.svelte';
@@ -46,9 +49,9 @@
   let saved = $state('');
   let active = $state<Locale>('es');
   let busy = $state(false);
+  // Solo el error al cargar queda fijo en la página; lo demás son avisos (toast).
   let error = $state('');
-  let notice = $state('');
-  let invalid = $state<Set<string>>(new Set());
+  let issues = $state<FieldIssue[]>([]);
 
   let contentEditor: ContentEditor | undefined = $state();
   let pickImage = $state(false);
@@ -135,6 +138,42 @@
     // La dirección sigue al título hasta que se edita a mano o queda bloqueada.
     if (patch.title !== undefined && !current.slugTouched && !current.slugLocked) next.slug = slugify(patch.title);
     drafts[active] = next;
+    // Al corregir un campo se quita su marca (el slug cambia con el título).
+    const touched = Object.keys(patch);
+    if (next.slug !== current.slug) touched.push('slug');
+    clearIssues(active, touched);
+  }
+
+  function clearIssues(locale: Locale | null, fields: string[]) {
+    if (issues.some((i) => i.locale === locale && fields.includes(i.field))) {
+      issues = issues.filter((i) => !(i.locale === locale && fields.includes(i.field)));
+    }
+  }
+
+  function issueFor(field: string, locale: Locale | null = active): FieldIssue | undefined {
+    return issues.find((i) => i.field === field && i.locale === locale);
+  }
+
+  function issueMessage(field: string, locale: Locale | null): string {
+    const issue = issueFor(field, locale);
+    return issue ? issueText(issue) : '';
+  }
+
+  function issueText(issue: FieldIssue): string {
+    const t = i18n.t.posts.fieldErrors;
+    if (issue.reason === 'slug') return t.slug;
+    if (issue.reason === 'invalid') return t.invalid;
+    if (issue.field === 'slug') return t.slugRequired;
+    const anyTitle = Object.values(drafts).some((d) => d?.title.trim());
+    return !postId && !anyTitle ? t.titleRequiredNew : t.titleRequired;
+  }
+
+  /** Lleva a la pestaña del primer error (si la actual no tiene) y enfoca el campo. */
+  async function reveal(found: FieldIssue[]) {
+    const first = found.find((i) => i.locale === active) ?? found.find((i) => i.locale === null) ?? found[0];
+    if (first?.locale && first.locale !== active) active = first.locale;
+    await tick();
+    document.querySelector<HTMLElement>('main [aria-invalid="true"]')?.focus();
   }
 
   function sectionLabel(section: SectionList['items'][number]): string {
@@ -161,9 +200,16 @@
 
   async function save() {
     busy = true;
-    error = '';
-    notice = '';
-    invalid = new Set();
+    issues = [];
+    const found = draftIssues(drafts, [active, ...locales.filter((l) => l !== active)], !postId);
+    if (found.length > 0) {
+      issues = found;
+      toast.error(i18n.t.errors.VALIDATION);
+      busy = false;
+      await reveal(found);
+      return;
+    }
+    let failing: Locale | null = null;
     try {
       if (!postId) {
         const translations = Object.fromEntries(
@@ -173,6 +219,7 @@
         );
         const created = await unwrap(api.admin.posts.$post({ json: { sectionId, author, coverImage, translations } }));
         saved = snapshot();
+        toast.success(i18n.t.posts.created);
         await site.refreshStatus();
         await goto(`/posts/${created.id}`, { replace: true });
         return;
@@ -195,18 +242,20 @@
             }),
           );
         } catch (e) {
-          active = locale;
+          failing = locale;
           throw e;
         }
         if (old?.exists && old.status === 'PUBLISHED' && d.status === 'DRAFT') unpublished = true;
       }
       if (latest) apply(latest);
-      notice = unpublished ? i18n.t.posts.unpublished : i18n.t.app.saved;
+      if (unpublished) toast.info(i18n.t.posts.unpublished);
+      else toast.success(i18n.t.app.saved);
       await site.refreshStatus();
     } catch (e) {
-      error = errorText(e);
-      const fields = invalidFields(e);
-      invalid = new Set([...fields].map((path) => path.replace(/^translations\.[a-z]+\./, '')));
+      toast.error(errorText(e));
+      issues = apiIssues(invalidFields(e), failing);
+      if (failing && failing !== active) active = failing;
+      await reveal(issues);
     } finally {
       busy = false;
     }
@@ -233,9 +282,9 @@
         return;
       }
       apply(await unwrap(api.admin.posts[':id'].$get({ param: { id: postId } })));
-      if (result.wasPublished) notice = i18n.t.publish.stillVisible;
+      if (result.wasPublished) toast.info(i18n.t.publish.stillVisible);
     } catch (e) {
-      error = errorText(e);
+      toast.error(errorText(e));
     }
   }
 
@@ -268,7 +317,6 @@
 </div>
 
 {#if error}<div class="alert error" role="alert">{error}</div>{/if}
-{#if notice}<div class="alert {notice === i18n.t.app.saved ? 'success' : 'info'}" role="status">{notice}</div>{/if}
 
 {#if !loaded}
   <p class="muted">{i18n.t.app.loading}</p>
@@ -278,22 +326,44 @@
   <section class="card grid-2">
     <div class="field">
       <label for="section">{i18n.t.posts.section}</label>
-      <select id="section" bind:value={sectionId} disabled={sectionLocked}>
+      <select
+        id="section"
+        bind:value={sectionId}
+        disabled={sectionLocked}
+        aria-invalid={Boolean(issueFor('sectionId', null))}
+        onchange={() => clearIssues(null, ['sectionId'])}
+      >
         {#each sections as section (section.id)}<option value={section.id}>{sectionLabel(section)}</option>{/each}
       </select>
       {#if sectionLocked}<p class="hint">{i18n.t.posts.sectionLocked}</p>{/if}
+      {@render fieldError('sectionId', null)}
     </div>
     <div class="field">
       <label for="author">{i18n.t.posts.author}</label>
-      <input id="author" bind:value={author} maxlength="100" aria-invalid={invalid.has('author')} />
+      <input
+        id="author"
+        bind:value={author}
+        maxlength="100"
+        aria-invalid={Boolean(issueFor('author', null))}
+        oninput={() => clearIssues(null, ['author'])}
+      />
+      {@render fieldError('author', null)}
       <p class="hint">{i18n.t.posts.authorHint}</p>
     </div>
-    <ImageField label={i18n.t.posts.cover} bind:value={coverImage} />
+    <div>
+      <ImageField label={i18n.t.posts.cover} bind:value={coverImage} />
+      {@render fieldError('coverImage', null)}
+    </div>
   </section>
 
   <section class="card">
     <LocaleTabs {locales} bind:active>
       {#snippet badge(locale)}
+        {#if issues.some((i) => i.locale === locale)}
+          <span class="tab-error" title={i18n.t.posts.fieldErrors.tab} aria-label={i18n.t.posts.fieldErrors.tab}>
+            <CircleAlert size={14} />
+          </span>
+        {/if}
         <span class="badge {drafts[locale]?.exists ? drafts[locale]?.status : ''}">
           {i18n.t.status[drafts[locale]?.exists ? (drafts[locale]?.status ?? 'none') : 'none']}
         </span>
@@ -337,9 +407,10 @@
         id="title"
         value={draft.title}
         maxlength="200"
-        aria-invalid={invalid.has('title')}
+        aria-invalid={Boolean(issueFor('title'))}
         oninput={(event) => update({ title: event.currentTarget.value })}
       />
+      {@render fieldError('title')}
     </div>
     <div class="field">
       <label for="slug">{i18n.t.posts.fields.slug}</label>
@@ -348,9 +419,10 @@
         value={draft.slug}
         maxlength="80"
         disabled={draft.slugLocked}
-        aria-invalid={invalid.has('slug')}
+        aria-invalid={Boolean(issueFor('slug'))}
         oninput={(event) => update({ slug: event.currentTarget.value, slugTouched: true })}
       />
+      {@render fieldError('slug')}
       {#if draft.slugLocked}<p class="hint">{i18n.t.posts.slugLocked}</p>{/if}
     </div>
     <div class="field">
@@ -360,8 +432,10 @@
         rows="2"
         maxlength="500"
         value={draft.excerpt}
+        aria-invalid={Boolean(issueFor('excerpt'))}
         oninput={(event) => update({ excerpt: event.currentTarget.value })}
       ></textarea>
+      {@render fieldError('excerpt')}
     </div>
     {#if coverImage}
       <div class="field">
@@ -370,8 +444,10 @@
           id="coverAlt"
           maxlength="300"
           value={draft.coverAlt}
+          aria-invalid={Boolean(issueFor('coverAlt'))}
           oninput={(event) => update({ coverAlt: event.currentTarget.value })}
         />
+        {@render fieldError('coverAlt')}
       </div>
     {/if}
 
@@ -383,9 +459,10 @@
         value={draft.content}
         mediaUrl={MEDIA_URL}
         onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
-        invalid={invalid.has('content')}
+        invalid={Boolean(issueFor('content'))}
         onchange={(content) => update({ content })}
       />
+      {@render fieldError('content')}
     {/key}
 
     {#if postId && session.isAdmin && draft.exists}
@@ -439,6 +516,10 @@
   {/snippet}
 </Dialog>
 
+{#snippet fieldError(field: string, locale: Locale | null = active)}
+  {#if issueFor(field, locale)}<p class="hint error">{issueMessage(field, locale)}</p>{/if}
+{/snippet}
+
 <style>
   .head {
     margin-bottom: 1rem;
@@ -461,5 +542,12 @@
   }
   .notice {
     margin-bottom: 0.75rem;
+  }
+  .hint.error {
+    color: var(--danger);
+  }
+  .tab-error {
+    display: inline-flex;
+    color: var(--danger);
   }
 </style>
