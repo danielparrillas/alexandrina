@@ -31,6 +31,12 @@ describe('readSiteSettings', () => {
     expect(siteSettingsSchema.safeParse({ tagline: { es: 'Lema' } }).success).toBe(true);
   });
 
+  it('la página «Acerca de» es opcional y, si se usa, va en el idioma principal', () => {
+    expect(readSiteSettings({}).about).toBeUndefined();
+    expect(siteSettingsSchema.safeParse({ about: { en: 'About us' } }).success).toBe(false);
+    expect(readSiteSettings({ about: { es: '## Quiénes somos' } }).about).toEqual({ es: '## Quiénes somos' });
+  });
+
   it('rechaza idiomas repetidos, zonas horarias y colores inválidos', () => {
     expect(siteSettingsSchema.safeParse({ enabledLocales: ['es', 'es'] }).success).toBe(false);
     expect(siteSettingsSchema.safeParse({ timeZone: 'Marte/Olympus' }).success).toBe(false);

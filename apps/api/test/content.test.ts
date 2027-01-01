@@ -108,6 +108,52 @@ describe('idiomas', () => {
   });
 });
 
+describe('acerca de', () => {
+  it('se guarda aparte, se publica en la configuración y marca el sitio con cambios', async () => {
+    const { cookie } = await loginAs('ADMIN');
+    const about = { es: '## Quiénes somos\n\nTexto.', en: '## About us\n\nText.' };
+    const saved = await call('/admin/settings/about', { method: 'PUT', cookie, json: { about } });
+    expect(saved.status).toBe(200);
+    expect((await json(saved)).about).toEqual(about);
+    expect((await json(call('/public/settings'))).about).toEqual(about);
+    expect((await siteState())?.last_changed_at).not.toBeNull();
+  });
+
+  it('guardar la configuración no borra «Acerca de», y vaciarlo lo quita', async () => {
+    const { cookie } = await loginAs('ADMIN');
+    await call('/admin/settings/about', { method: 'PUT', cookie, json: { about: { es: 'Texto.' } } });
+    const current = await json(call('/admin/settings', { cookie }));
+    // Aunque llegue otro texto (una pestaña abierta desde antes), la configuración no lo cambia.
+    const stale = { ...current.settings, about: { es: 'Texto viejo.' }, tagline: { es: 'Lema' } };
+    expect((await call('/admin/settings', { method: 'PUT', cookie, json: stale })).status).toBe(200);
+    expect((await json(call('/public/settings'))).about).toEqual({ es: 'Texto.' });
+
+    const cleared = await call('/admin/settings/about', { method: 'PUT', cookie, json: { about: {} } });
+    expect((await json(cleared)).about).toEqual({});
+    expect((await json(call('/public/settings'))).about).toBeUndefined();
+  });
+
+  it('exige el idioma principal y archivos que existan en la biblioteca', async () => {
+    const { cookie } = await loginAs('ADMIN');
+    const onlyEn = await call('/admin/settings/about', { method: 'PUT', cookie, json: { about: { en: 'Text.' } } });
+    expect(onlyEn.status).toBe(400);
+    expect((await json(onlyEn)).error.details).toEqual([{ path: 'about.es', message: expect.any(String) }]);
+
+    const missing = '0f8fad5b-d9cb-469f-a165-70867728950e.png';
+    const withMedia = call('/admin/settings/about', { method: 'PUT', cookie, json: { about: { es: `![x](media:${missing})` } } });
+    expect(await errorCode(withMedia)).toBe('MEDIA_NOT_FOUND');
+  });
+
+  it('una sección no puede usar la dirección de «Acerca de»', async () => {
+    const { cookie } = await loginAs('ADMIN');
+    const response = await call('/admin/sections', {
+      cookie,
+      json: { key: 'acerca', icon: 'folder', sortOrder: 0, translations: { es: { slug: 'acerca-de', name: 'Acerca', description: 'x' } } },
+    });
+    expect(response.status).toBe(400);
+  });
+});
+
 describe('roles', () => {
   it('un EDITOR recibe 403 al gestionar secciones, usuarios o configuración', async () => {
     const admin = await loginAs('ADMIN');
@@ -121,6 +167,7 @@ describe('roles', () => {
       call('/admin/users', { cookie, json: { email: 'otra@example.com', name: 'Otra', role: 'EDITOR' } }),
       call('/admin/settings', { cookie }),
       call('/admin/settings', { method: 'PUT', cookie, json: {} }),
+      call('/admin/settings/about', { method: 'PUT', cookie, json: { about: { es: 'Texto.' } } }),
     ];
     for (const response of await Promise.all(attempts)) expect(response.status).toBe(403);
 

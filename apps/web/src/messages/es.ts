@@ -35,6 +35,9 @@ export const es: Messages = {
     social: 'Redes sociales',
     copyright: (year, holder) => `© ${year} ${holder}`,
   },
+  about: {
+    title: 'Acerca de',
+  },
   notFound: {
     title: 'Página no encontrada',
     body: 'La página que buscas no existe o cambió de dirección.',

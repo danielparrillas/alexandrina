@@ -3,6 +3,7 @@
   import FileText from '@lucide/svelte/icons/file-text';
   import FolderTree from '@lucide/svelte/icons/folder-tree';
   import House from '@lucide/svelte/icons/house';
+  import Info from '@lucide/svelte/icons/info';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Images from '@lucide/svelte/icons/images';
@@ -35,6 +36,7 @@
     { href: '/posts', label: () => i18n.t.nav.posts, icon: FileText },
     { href: '/media', label: () => i18n.t.nav.media, icon: Images },
     { href: '/sections', label: () => i18n.t.nav.sections, icon: FolderTree, adminOnly: true },
+    { href: '/about', label: () => i18n.t.nav.about, icon: Info, adminOnly: true },
     { href: '/users', label: () => i18n.t.nav.users, icon: Users, adminOnly: true },
     { href: '/settings', label: () => i18n.t.nav.settings, icon: Settings, adminOnly: true },
   ];

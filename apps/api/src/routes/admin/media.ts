@@ -1,4 +1,5 @@
 import { SINGLETON_ID } from '@repo/shared/db';
+import { extractMediaKeys } from '@repo/shared/markdown';
 import {
   MEDIA_FORMATS,
   mediaExtension,
@@ -151,7 +152,8 @@ export const adminMediaRoutes = new Hono<AppEnv>()
     const [file] = await db.select().from(m).where(eq(m.id, c.req.param('id'))).limit(1);
     if (!file) apiError(404, 'MEDIA_NOT_FOUND', 'File not found');
 
-    // En uso: portada de un post, dentro del contenido en cualquier idioma, o en la configuración.
+    // En uso: portada de un post, dentro del contenido en cualquier idioma, o en la configuración
+    // (logo, favicon, imagen para redes o dentro de «Acerca de»).
     const [usedByPost] = await db
       .select({ id: schema.posts.id })
       .from(schema.posts)
@@ -169,7 +171,9 @@ export const adminMediaRoutes = new Hono<AppEnv>()
       .where(eq(schema.siteSettings.id, SINGLETON_ID))
       .limit(1);
     const settings = readSiteSettings(settingsRow?.data ?? {});
-    const usedBySettings = [settings.logo, settings.favicon, settings.ogImage].includes(file.key);
+    const usedBySettings =
+      [settings.logo, settings.favicon, settings.ogImage].includes(file.key) ||
+      Object.values(settings.about ?? {}).some((content) => extractMediaKeys(content).includes(file.key));
     if (usedByPost || usedBySettings) {
       apiError(409, 'MEDIA_IN_USE', 'The file is in use', { post: usedByPost?.id ?? null, settings: usedBySettings });
     }

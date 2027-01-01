@@ -41,6 +41,9 @@ export type Messages = {
     social: string;
     copyright: (year: string, holder: string) => string;
   };
+  about: {
+    title: string;
+  };
   notFound: {
     title: string;
     body: string;

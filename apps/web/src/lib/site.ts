@@ -82,6 +82,18 @@ export function sectionPath(site: SiteData, locale: Locale, sectionSlug: string)
   return `${prefix(site, locale)}/${sectionSlug}`;
 }
 
+export function aboutPath(site: SiteData, locale: Locale): string {
+  return `${prefix(site, locale)}/${LOCALES[locale].aboutSlug}`;
+}
+
+/**
+ * Idiomas con página «Acerca de»: solo los que tienen su propio texto, como los posts
+ * sin traducir, que no tienen página en ese idioma.
+ */
+export function aboutLocales(site: SiteData): Locale[] {
+  return site.locales.filter((locale) => site.settings.about?.[locale]);
+}
+
 export function postPath(site: SiteData, locale: Locale, sectionSlug: string, slug: string): string {
   return `${prefix(site, locale)}/${sectionSlug}/${slug}`;
 }

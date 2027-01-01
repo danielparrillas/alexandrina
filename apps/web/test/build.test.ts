@@ -16,7 +16,12 @@ const MEDIA_URL = 'https://media.example.com';
 const COVER = '0f8fad5b-d9cb-469f-a165-70867728950e.png';
 const PDF = '7c9e6679-7425-40de-944b-e07fc1f90ae7.pdf';
 
-type Fixture = { locales: string[]; sections: Record<string, PublicSection[]>; posts: Record<string, PublicPost[]> };
+type Fixture = {
+  locales: string[];
+  sections: Record<string, PublicSection[]>;
+  posts: Record<string, PublicPost[]>;
+  about?: Record<string, string>;
+};
 
 function post(overrides: Partial<PublicPost> & Pick<PublicPost, 'id' | 'slug' | 'title' | 'section'>): PublicPost {
   return {
@@ -42,9 +47,13 @@ const news = (locale: 'es' | 'en'): PublicSection => ({
   alternates: locale === 'es' ? { en: 'news' } : { es: 'noticias' },
 });
 
-/** Dos idiomas: un post traducido y otro publicado solo en español (su inglés es borrador). */
+/**
+ * Dos idiomas: un post traducido y otro publicado solo en español (su inglés es borrador).
+ * «Acerca de» solo tiene texto en español.
+ */
 const BILINGUAL: Fixture = {
   locales: ['es', 'en'],
+  about: { es: `## Quiénes somos\n\n![Equipo](media:${COVER})` },
   sections: { es: [news('es')], en: [news('en')] },
   posts: {
     es: [
@@ -63,7 +72,12 @@ const MONOLINGUAL: Fixture = {
 
 /** API falsa con las tres rutas públicas que lee el sitio. */
 function fakeApi(fixture: Fixture): Promise<Server> {
-  const settings = readSiteSettings({ enabledLocales: fixture.locales, defaultLocale: 'es', tagline: { es: 'Un lema' } });
+  const settings = readSiteSettings({
+    enabledLocales: fixture.locales,
+    defaultLocale: 'es',
+    tagline: { es: 'Un lema' },
+    about: fixture.about,
+  });
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const locale = url.searchParams.get('locale') ?? '';
@@ -136,7 +150,7 @@ describe('compilación con dos idiomas', () => {
 
   it('genera inicio, secciones, posts, una 404 por idioma y el sitemap, sin código de servidor', () => {
     expect(site.all.filter((file) => !file.startsWith('_astro/')).sort()).toEqual(
-      ['404.html', 'en.html', 'en/404.html', 'en/news.html', 'en/news/report.html', 'index.html', 'noticias.html', 'noticias/informe.html', 'noticias/solo-espanol.html', 'sitemap.xml'].sort(),
+      ['404.html', 'acerca-de.html', 'en.html', 'en/404.html', 'en/news.html', 'en/news/report.html', 'index.html', 'noticias.html', 'noticias/informe.html', 'noticias/solo-espanol.html', 'sitemap.xml'].sort(),
     );
     expect(existsSync(join(site.outDir, '_worker.js'))).toBe(false);
     expect(existsSync(join(site.outDir, 'functions'))).toBe(false);
@@ -152,6 +166,16 @@ describe('compilación con dos idiomas', () => {
     expect(post).toContain('&lt;script&gt;');
     expect(post).toContain(`href="${MEDIA_URL}/${PDF}"`);
     expect(post).toContain('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  });
+
+  it('«Acerca de» solo tiene página en los idiomas con texto, y el pie la enlaza solo en ellos', () => {
+    const about = site.read('acerca-de.html');
+    expect(about).toContain('<h2>Quiénes somos</h2>');
+    expect(about).toContain(`src="${MEDIA_URL}/${COVER}"`);
+    expect(about).toContain('<a href="/en" lang="en" hreflang="en">');
+    expect(site.read('index.html')).toContain('<a href="/acerca-de">Acerca de</a>');
+    expect(site.read('en.html')).not.toMatch(/href="\/en\/about"/);
+    expect(site.read('sitemap.xml')).toContain(`<loc>${SITE_URL}/acerca-de</loc>`);
   });
 
   it('muestra el autor solo en los posts que lo tienen', () => {

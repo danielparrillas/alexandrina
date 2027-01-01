@@ -35,6 +35,9 @@ export const en: Messages = {
     social: 'Social media',
     copyright: (year, holder) => `© ${year} ${holder}`,
   },
+  about: {
+    title: 'About',
+  },
   notFound: {
     title: 'Page not found',
     body: 'The page you are looking for does not exist or has moved.',

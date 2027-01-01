@@ -35,6 +35,7 @@ export const en: Messages = {
     sections: 'Sections',
     users: 'Users',
     settings: 'Settings',
+    about: 'About',
     signOut: 'Sign out',
     menu: 'Menu',
     preferences: 'Preferences',
@@ -285,6 +286,12 @@ export const en: Messages = {
       EDITOR: 'Posts and files.',
     },
     you: 'You',
+  },
+  about: {
+    title: 'About',
+    intro: 'The site\'s About page. Changes go live with "Publish site"; with no text, the site has no About page.',
+    defaultLocaleHint: 'Main language: if you leave it empty, the site will have no About page.',
+    otherLocaleHint: (locale: string) => `With no text in ${locale}, the site has no such page in that language.`,
   },
   settings: {
     title: 'Settings',

@@ -1,11 +1,15 @@
 import { z } from 'zod';
-import { LOCALE_CODES, localeSchema } from '../locales.ts';
+import { LOCALE_CODES, LOCALES, localeSchema } from '../locales.ts';
 import { sectionIconSchema } from '../icons.ts';
 
 /** Rutas propias del sitio que no pueden usarse como `slug` de sección. */
 export const RESERVED_SECTION_SLUGS = ['404', 'sitemap'] as const;
 
-const reserved = new Set<string>([...LOCALE_CODES, ...RESERVED_SECTION_SLUGS]);
+const reserved = new Set<string>([
+  ...LOCALE_CODES,
+  ...RESERVED_SECTION_SLUGS,
+  ...LOCALE_CODES.map((code) => LOCALES[code].aboutSlug),
+]);
 
 export const slugSchema = z
   .string()

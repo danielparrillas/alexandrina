@@ -4,6 +4,8 @@ import '../styles/global.css';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import { themeVariables } from '../lib/colors.ts';
 import {
+  aboutLocales,
+  aboutPath,
   absoluteUrl,
   homePath,
   localized,
@@ -43,6 +45,7 @@ const xDefault = hreflang.find((link) => link.locale === site.defaultLocale);
 const ogImageKey = image ?? settings.ogImage;
 const sections = site.sections[locale] ?? [];
 const footerText = localized(site, settings.footerText, locale);
+const hasAbout = aboutLocales(site).includes(locale);
 const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: settings.timeZone }).format(new Date());
 const holder = settings.copyrightHolder ?? siteName;
 ---
@@ -117,6 +120,11 @@ const holder = settings.copyrightHolder ?? siteName;
         <div class="footer-about">
           <p class="footer-brand">{siteName}</p>
           {footerText && <p>{footerText}</p>}
+          {hasAbout && (
+            <p>
+              <a href={aboutPath(site, locale)}>{text.about.title}</a>
+            </p>
+          )}
         </div>
         {
           sections.length > 0 && (

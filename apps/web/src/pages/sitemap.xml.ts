@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { isLocale, type Locale } from '@repo/shared/locales';
-import { absoluteUrl, homePath, loadSite, postPath, sectionPath, type PageLink } from '../lib/site.ts';
+import { aboutLocales, aboutPath, absoluteUrl, homePath, loadSite, postPath, sectionPath, type PageLink } from '../lib/site.ts';
 
 type Entry = { path: string; lastmod?: string; alternates: PageLink[] };
 
@@ -16,6 +16,9 @@ export const GET = (async () => {
 
   const homes = site.locales.map((locale) => ({ locale, path: homePath(site, locale) }));
   for (const home of homes) entries.push({ path: home.path, alternates: homes });
+
+  const abouts = aboutLocales(site).map((locale) => ({ locale, path: aboutPath(site, locale) }));
+  for (const about of abouts) entries.push({ path: about.path, alternates: abouts });
 
   for (const locale of site.locales) {
     for (const section of site.sections[locale] ?? []) {

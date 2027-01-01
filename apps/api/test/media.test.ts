@@ -90,6 +90,15 @@ describe('subida de archivos', () => {
     expect((await call(`/admin/media/${free.id}`, { method: 'DELETE', cookie })).status).toBe(200);
     expect(await env.MEDIA_BUCKET.head(free.key)).toBeNull();
   });
+
+  it('no se puede eliminar un archivo que usa la página «Acerca de»', async () => {
+    const { cookie } = await loginAs('ADMIN');
+    const image = await json(upload(cookie, 'equipo.png', PNG));
+    const saved = await call('/admin/settings/about', { method: 'PUT', cookie, json: { about: { es: `![Equipo](media:${image.key})` } } });
+    expect(saved.status).toBe(200);
+
+    expect(await errorCode(call(`/admin/media/${image.id}`, { method: 'DELETE', cookie }))).toBe('MEDIA_IN_USE');
+  });
 });
 
 describe('GET /media/:key', () => {

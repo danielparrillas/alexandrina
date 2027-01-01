@@ -65,6 +65,8 @@ const settingsFields = {
   socialLinks: z.array(socialLinkSchema).max(12),
   footerText: localizedTextSchema(300),
   copyrightHolder: z.string().trim().min(1).max(120),
+  /** Página «Acerca de», en Markdown. Sin texto en un idioma, no hay página en ese idioma. */
+  about: localizedTextSchema(50_000),
 };
 
 export const DEFAULT_SETTINGS = {
@@ -83,7 +85,7 @@ export const DEFAULT_SETTINGS = {
 };
 
 const LOCALIZED_REQUIRED = ['siteName', 'shortName', 'description'] as const;
-const LOCALIZED_OPTIONAL = ['tagline', 'badge', 'footerText'] as const;
+const LOCALIZED_OPTIONAL = ['tagline', 'badge', 'footerText', 'about'] as const;
 
 /**
  * Configuración completa. Cada campo tiene su valor por defecto: al leer se
@@ -113,6 +115,7 @@ export const siteSettingsSchema = z
     socialLinks: settingsFields.socialLinks.default(DEFAULT_SETTINGS.socialLinks),
     footerText: settingsFields.footerText.optional(),
     copyrightHolder: settingsFields.copyrightHolder.optional(),
+    about: settingsFields.about.optional(),
   })
   .superRefine((settings, ctx) => {
     const enabled = new Set(settings.enabledLocales);
@@ -153,6 +156,11 @@ export type SiteSettings = z.output<typeof siteSettingsSchema>;
 export function readSiteSettings(stored: unknown): SiteSettings {
   return siteSettingsSchema.parse(stored ?? {});
 }
+
+/** Guardar la página «Acerca de»: sin `about`, o vacío, el sitio deja de tenerla. */
+export const siteAboutInputSchema = z.strictObject({ about: settingsFields.about.optional() });
+
+export type SiteAboutInput = z.output<typeof siteAboutInputSchema>;
 
 /** Solo los campos presentes, para actualizar parte de la configuración (importación). */
 export const siteSettingsPatchSchema = z.strictObject(settingsFields).partial();

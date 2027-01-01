@@ -33,6 +33,7 @@ export const es = {
     sections: 'Secciones',
     users: 'Usuarios',
     settings: 'Configuración',
+    about: 'Acerca de',
     signOut: 'Salir',
     menu: 'Menú',
     preferences: 'Preferencias',
@@ -284,6 +285,12 @@ export const es = {
       EDITOR: 'Posts y archivos.',
     },
     you: 'Tú',
+  },
+  about: {
+    title: 'Acerca de',
+    intro: 'La página «Acerca de» del sitio. Los cambios salen al sitio con "Publicar sitio"; sin texto, el sitio no la tiene.',
+    defaultLocaleHint: 'Idioma principal: si lo dejas vacío, el sitio no tendrá página «Acerca de».',
+    otherLocaleHint: (locale: string) => `Sin texto en ${locale}, el sitio no tiene esta página en ese idioma.`,
   },
   settings: {
     title: 'Configuración',

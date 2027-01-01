@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { LOCALES } from '@repo/shared/locales';
+import { renderMarkdown } from '@repo/shared/markdown';
+import Layout from '../../layouts/Layout.astro';
+import { aboutLocales, aboutPath, homePath, loadSite, localeFromParam, localeParam, mediaBase, pageLanguages, t } from '../../lib/site.ts';
+
+// Página «Acerca de»: una por cada idioma que tenga su propio texto en la configuración.
+export const getStaticPaths = (async () => {
+  const site = await loadSite();
+  return aboutLocales(site).map((locale) => ({
+    params: { locale: localeParam(site, locale), about: LOCALES[locale].aboutSlug },
+  }));
+}) satisfies GetStaticPaths;
+
+const site = await loadSite();
+const locale = localeFromParam(site, Astro.params.locale);
+const text = t(locale);
+const content = site.settings.about?.[locale];
+if (!content) throw new Error(`Falta «Acerca de» en ${locale}`);
+
+const path = aboutPath(site, locale);
+// Sin texto en un idioma, no hay página: el selector lleva al inicio de ese idioma.
+const translations = aboutLocales(site).map((code) => ({ locale: code, path: aboutPath(site, code) }));
+const languages = pageLanguages(site, translations, (code) => homePath(site, code));
+const html = renderMarkdown(content, { mediaUrl: mediaBase, videoFallbackTitle: text.post.videoFallbackTitle });
+---
+
+<Layout site={site} locale={locale} title={text.about.title} path={path} languages={languages}>
+  <article class="container post">
+    <header class="post-header">
+      <nav class="breadcrumb" aria-label={text.nav.breadcrumb}>
+        <ol>
+          <li><a href={homePath(site, locale)}>{text.nav.home}</a></li>
+        </ol>
+      </nav>
+      <h1>{text.about.title}</h1>
+    </header>
+    <div class="prose" set:html={html} />
+  </article>
+</Layout>
