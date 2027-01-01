@@ -86,7 +86,7 @@
             <span class="langs">
               {#each post.translations as translation (translation.locale)}
                 <span class="badge {translation.status}" title={languageName(translation.locale)}>
-                  {translation.locale.toUpperCase()} · {i18n.t.status[translation.status]}
+                  {translation.locale.toUpperCase()}<span class="status-text"> · {i18n.t.status[translation.status]}</span>
                 </span>
               {/each}
             </span>
@@ -124,7 +124,7 @@
           <span class="langs">
             {#each locales as locale (locale)}
               <span class="badge {post.translations[locale]?.status ?? ''}" title={localeName(locale)}>
-                {locale.toUpperCase()} · {i18n.t.status[post.translations[locale]?.status ?? 'none']}
+                {locale.toUpperCase()}<span class="status-text"> · {i18n.t.status[post.translations[locale]?.status ?? 'none']}</span>
               </span>
             {/each}
           </span>
@@ -226,5 +226,46 @@
   }
   .more {
     margin: 0.5rem 0 0;
+  }
+  /* Móvil: las insignias solo con el idioma (el color indica el estado; el
+     texto sigue ahí para lectores de pantalla) y al lado del título. En
+     recientes, la fecha va bajo las insignias. */
+  @media (max-width: 640px) {
+    .status-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .list li {
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+    }
+    .list li > .title,
+    .main {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .langs {
+      flex-wrap: nowrap;
+    }
+    .list li:has(.main) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.15rem 0.75rem;
+    }
+    .list li:has(.main) .main {
+      grid-row: span 2;
+    }
+    .list li:has(.main) .langs {
+      justify-content: flex-end;
+    }
+    .date {
+      min-width: 0;
+      font-size: 0.78rem;
+    }
   }
 </style>

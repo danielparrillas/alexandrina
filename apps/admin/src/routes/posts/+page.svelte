@@ -126,8 +126,8 @@
               <td>
                 <a class="title" href="/posts/{post.id}">{postTitle(post.translations, i18n.locale) || i18n.t.posts.untitled}</a>
               </td>
-              <td class="muted lead">{sectionName(post.sectionId)}</td>
-              <td>
+              <td class="muted lead section">{sectionName(post.sectionId)}</td>
+              <td class="languages">
                 <!-- El flex va dentro: en la celda rompería el borde de la fila. -->
                 <span class="langs">
                   {#each locales as locale (locale)}
@@ -172,16 +172,54 @@
   .filters input {
     min-width: 12rem;
   }
+  /* Móvil: el buscador y su botón en una línea, y los dos filtros lado a lado
+     con la etiqueta encima. */
   @media (max-width: 640px) {
-    .filters .inline,
-    .filters .btn {
-      flex: 1 1 100%;
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.5rem;
+    }
+    .filters input {
+      grid-column: 1 / 3;
+      min-width: 0;
+    }
+    .filters .inline {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.15rem;
+      min-width: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: normal;
     }
     .filters .inline select {
-      flex: 1;
+      width: 100%;
+      color: var(--text);
+    }
+    .filters .inline + .inline {
+      grid-column: 2 / 4;
+    }
+    .filters .inline:only-of-type {
+      grid-column: 1 / -1;
     }
     .filters .btn {
+      grid-row: 1;
+      grid-column: 3;
       justify-content: center;
+    }
+    /* Tarjeta de tres líneas: título; sección · fecha; idiomas. */
+    table.stack td.section,
+    table.stack td.date {
+      flex: 0 1 auto;
+      font-weight: 400;
+      font-size: 0.85rem;
+    }
+    table.stack td.date::before {
+      content: '·';
+    }
+    table.stack td.languages {
+      order: 1;
     }
   }
   .title {

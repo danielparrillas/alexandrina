@@ -93,11 +93,11 @@
 
 {#snippet row(section: Section)}
   <tr>
-    <td class="lead"><SectionIconView name={section.icon} /></td>
-    <td class="lead">{name(section)}</td>
-    <td data-label={i18n.t.sections.key}><code>{section.key}</code></td>
-    <td data-label={i18n.t.sections.order}>{section.sortOrder}</td>
-    <td class="muted">{i18n.t.sections.posts(section.postCount)}</td>
+    <td class="lead icon"><SectionIconView name={section.icon} /></td>
+    <td class="lead name">{name(section)}</td>
+    <td class="meta key" data-label={i18n.t.sections.key}><code>{section.key}</code></td>
+    <td class="meta" data-label={i18n.t.sections.order}>{section.sortOrder}</td>
+    <td class="muted meta">{i18n.t.sections.posts(section.postCount)}</td>
     <td class="actions">
       <a class="btn icon-only" href="/sections/{section.id}" title={i18n.t.app.edit} aria-label="{i18n.t.app.edit}: {name(section)}">
         <Pencil size={16} />
@@ -139,5 +139,34 @@
   }
   .actions .btn + .btn {
     margin-left: 0.35rem;
+  }
+  /* Móvil: tarjeta de dos líneas. Arriba icono, nombre y acciones; abajo clave,
+     orden y número de posts. El `::after` de la fila es el salto de línea. */
+  @media (max-width: 640px) {
+    table.stack tr::after {
+      content: '';
+      order: 1;
+      flex-basis: 100%;
+      height: 0;
+      margin-top: -0.3rem;
+    }
+    table.stack td.name {
+      flex: 1 1 0;
+    }
+    table.stack td.actions {
+      flex: 0 0 auto;
+      margin-top: 0;
+    }
+    table.stack td.meta {
+      order: 2;
+      flex: 0 1 auto;
+      font-size: 0.85rem;
+    }
+    table.stack td.meta[data-label]::before {
+      flex: none;
+    }
+    table.stack td.key::before {
+      content: none;
+    }
   }
 </style>

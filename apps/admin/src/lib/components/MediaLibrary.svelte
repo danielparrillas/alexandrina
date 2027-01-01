@@ -257,6 +257,24 @@
     margin: 0;
     font-weight: 400;
   }
+  /* Móvil: buscador, tipo y botón en una sola línea; subir, debajo a lo ancho. */
+  @media (max-width: 640px) {
+    .filters {
+      flex-wrap: nowrap;
+      min-width: 0;
+      flex-basis: 100%;
+    }
+    .search {
+      min-width: 0;
+    }
+    .kind {
+      flex: 0 0 7.5rem;
+    }
+    .upload {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
   .progress {
     display: grid;
     grid-template-columns: 1fr 200px;
@@ -365,5 +383,48 @@
     display: flex;
     gap: 0.35rem;
     margin-top: 0.35rem;
+  }
+  /* Móvil: miniaturas más bajas y las acciones sobre la esquina de la miniatura,
+     en vez de en una línea propia. */
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+    }
+    .file {
+      position: relative;
+    }
+    .thumb {
+      aspect-ratio: 3 / 2;
+    }
+    .doc-icon {
+      width: 3.25rem;
+      height: 3.25rem;
+    }
+    .doc-icon :global(svg) {
+      width: 28px;
+      height: 28px;
+    }
+    .meta {
+      padding: 0.4rem 0.5rem;
+      gap: 0;
+      font-size: 0.8rem;
+    }
+    .meta > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .actions {
+      position: absolute;
+      top: 0.35rem;
+      inset-inline-end: 0.35rem;
+      margin: 0;
+      gap: 0.25rem;
+    }
+    .actions .btn {
+      background: color-mix(in oklab, var(--surface) 85%, transparent);
+      backdrop-filter: blur(4px);
+    }
   }
 </style>
