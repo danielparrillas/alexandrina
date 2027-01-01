@@ -716,6 +716,39 @@
     background: var(--bg);
     text-decoration: none;
   }
+  /* Icono según el tipo de documento (PDF, Word, Excel, PowerPoint). Sale de la extensión
+     de la dirección: el Markdown y el HTML publicados no cambian. */
+  .visual :global(a.document[data-href]::before),
+  .preview :global(a:is([href$='.pdf' i], [href$='.docx' i], [href$='.xlsx' i], [href$='.pptx' i])::before) {
+    content: '';
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    margin-inline-end: 0.3em;
+    vertical-align: -0.15em;
+    background: var(--doc-color);
+    mask: var(--doc-icon) center / contain no-repeat;
+  }
+  .visual :global(a.document[data-href$='.pdf' i]),
+  .preview :global(a[href$='.pdf' i]) {
+    --doc-color: light-dark(#dc2626, #f87171);
+    --doc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+  }
+  .visual :global(a.document[data-href$='.docx' i]),
+  .preview :global(a[href$='.docx' i]) {
+    --doc-color: light-dark(#2563eb, #60a5fa);
+    --doc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+  }
+  .visual :global(a.document[data-href$='.xlsx' i]),
+  .preview :global(a[href$='.xlsx' i]) {
+    --doc-color: light-dark(#16a34a, #4ade80);
+    --doc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M8 13h2'/%3E%3Cpath d='M14 13h2'/%3E%3Cpath d='M8 17h2'/%3E%3Cpath d='M14 17h2'/%3E%3C/svg%3E");
+  }
+  .visual :global(a.document[data-href$='.pptx' i]),
+  .preview :global(a[href$='.pptx' i]) {
+    --doc-color: light-dark(#ea580c, #fb923c);
+    --doc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h20'/%3E%3Cpath d='M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3'/%3E%3Cpath d='m7 21 5-5 5 5'/%3E%3C/svg%3E");
+  }
   .visual :global(.pm-placeholder::before) {
     content: attr(data-placeholder);
     position: absolute;
