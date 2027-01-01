@@ -3,39 +3,38 @@
   import CircleCheck from '@lucide/svelte/icons/circle-check';
   import Upload from '@lucide/svelte/icons/upload';
   import { MEDIA_FORMATS, type MediaKind } from '@repo/shared/schemas';
-  import { untrack } from 'svelte';
-  import { errorText } from '#lib/errors.ts';
+  import { onDestroy, untrack } from 'svelte';
   import { formatBytes, i18n } from '#lib/i18n.svelte.ts';
-  import { checkFile, runQueue, type UploadStatus } from '#lib/upload-queue.ts';
-  import { uploadFile, type MediaItem } from '#lib/upload.ts';
-  import Dialog from './Dialog.svelte';
+  import type { MediaItem } from '#lib/upload.ts';
+  import { uploads, type UploadEntry, type UploadQueue } from '#lib/uploads.svelte.ts';
+  import Sheet from './Sheet.svelte';
 
   let {
     open = $bindable(false),
     kind,
     multiple = true,
     onuploaded,
-    upload = uploadFile,
+    queue = uploads,
   }: {
     open?: boolean;
     /** Solo admite archivos de este tipo. */
     kind?: MediaKind;
     /** Sin `multiple`, se sube un solo archivo (al elegir uno para un post). */
     multiple?: boolean;
-    /** Cada archivo subido con éxito, en cuanto termina. */
+    /** Cada archivo que se eligió aquí y se subió con éxito, en cuanto termina. */
     onuploaded?: (item: MediaItem) => void;
-    /** Inyectable en las pruebas; por defecto, la subida real a la API. */
-    upload?: (file: File, onProgress: (fraction: number) => void) => Promise<MediaItem>;
+    /** La cola de todo el panel; las pruebas usan una propia. */
+    queue?: UploadQueue;
   } = $props();
 
-  type Entry = { id: number; file: File; status: UploadStatus; progress: number; error: string };
-
-  let entries = $state<Entry[]>([]);
   let dragging = $state(false);
-  let nextId = 0;
   // Cuenta las entradas y salidas del arrastre: cruzar un hijo de la zona dispara
   // `dragleave` en el padre aunque el puntero siga dentro.
   let dragDepth = 0;
+  // Las subidas siguen aunque este componente desaparezca (otra página, selector
+  // cerrado); entonces ya no se avisa a quien lo abrió.
+  let alive = true;
+  onDestroy(() => (alive = false));
 
   const accept = $derived(
     Object.entries(MEDIA_FORMATS)
@@ -43,46 +42,18 @@
       .map(([ext]) => `.${ext}`)
       .join(','),
   );
-  const busy = $derived(entries.some((entry) => entry.status === 'pending' || entry.status === 'uploading'));
-  const doneCount = $derived(entries.filter((entry) => entry.status === 'done').length);
 
-  // Al volver a abrir sin subidas en curso, la lista empieza vacía. Solo depende de
-  // `open`: si no, al terminar la última subida la lista se borraría con el diálogo abierto.
+  // Al abrir: si hay subidas en curso, se ven tal como van; si no, la lista empieza
+  // vacía. Solo depende de `open`: si no, al terminar la última subida la lista se
+  // borraría con el panel abierto.
   $effect(() => {
     if (!open) return;
-    untrack(() => {
-      if (!busy) entries = [];
-    });
+    untrack(() => queue.clearIfIdle());
   });
 
-  async function add(files: File[]) {
+  function add(files: File[]) {
     const chosen = multiple ? files : files.slice(0, 1);
-    if (chosen.length === 0) return;
-    const added = chosen.map((file): Entry => {
-      const code = checkFile(file, kind);
-      return {
-        id: nextId++,
-        file,
-        status: code ? 'error' : 'pending',
-        progress: 0,
-        error: code ? i18n.t.errors[code] : '',
-      };
-    });
-    entries.push(...added);
-    // Las entradas reactivas: las de `added` son copias sin proxy.
-    const queued = entries.filter((entry) => added.some((a) => a.id === entry.id) && entry.status === 'pending');
-    await runQueue(queued, async (entry) => {
-      entry.status = 'uploading';
-      try {
-        const created = await upload(entry.file, (fraction) => (entry.progress = fraction));
-        entry.progress = 1;
-        entry.status = 'done';
-        onuploaded?.(created);
-      } catch (e) {
-        entry.status = 'error';
-        entry.error = errorText(e);
-      }
-    });
+    queue.add(chosen, { kind, onuploaded: (item) => alive && onuploaded?.(item) });
   }
 
   function onchange(event: Event) {
@@ -122,7 +93,7 @@
     add([...(event.dataTransfer?.files ?? [])]);
   }
 
-  function statusText(entry: Entry): string {
+  function statusText(entry: UploadEntry): string {
     if (entry.status === 'pending') return i18n.t.media.status.pending;
     if (entry.status === 'uploading') return `${Math.round(entry.progress * 100)} %`;
     if (entry.status === 'done') return i18n.t.media.status.done;
@@ -130,13 +101,13 @@
   }
 </script>
 
-<!-- Con el diálogo abierto, soltar fuera de la zona no hace nada: el navegador no abre el archivo ni sale del panel. -->
+<!-- Con el panel abierto, soltar fuera de la zona no hace nada: el navegador no abre el archivo ni sale del panel. -->
 <svelte:window
   ondragover={(event) => open && hasFiles(event) && event.preventDefault()}
   ondrop={(event) => open && hasFiles(event) && event.preventDefault()}
 />
 
-<Dialog bind:open title={i18n.t.media.upload}>
+<Sheet bind:open title={i18n.t.media.upload}>
   <label
     class={{ dropzone: true, dragging }}
     {ondragenter}
@@ -152,10 +123,10 @@
   <p class="hint">{i18n.t.media.allowed}</p>
   <p class="hint">{i18n.t.media.publicWarning}</p>
 
-  {#if entries.length > 0}
-    <p class="summary" aria-live="polite">{i18n.t.media.uploadedCount(doneCount, entries.length)}</p>
+  {#if queue.entries.length > 0}
+    <p class="summary" aria-live="polite">{i18n.t.media.uploadedCount(queue.done, queue.entries.length)}</p>
     <ul class="files">
-      {#each entries as entry (entry.id)}
+      {#each queue.entries as entry (entry.id)}
         <li class={entry.status}>
           <div class="line">
             <span class="icon" aria-hidden="true">
@@ -171,12 +142,12 @@
     </ul>
   {/if}
 
-  {#snippet actions()}
+  {#snippet footer()}
     <button type="button" class="btn" onclick={() => (open = false)}>
-      {busy ? i18n.t.media.continueInBackground : i18n.t.app.close}
+      {queue.active > 0 ? i18n.t.media.continueInBackground : i18n.t.app.close}
     </button>
   {/snippet}
-</Dialog>
+</Sheet>
 
 <style>
   .dropzone {
@@ -221,8 +192,6 @@
     padding: 0;
     display: grid;
     gap: 0.6rem;
-    max-height: 40vh;
-    overflow-y: auto;
   }
   .files li {
     display: grid;

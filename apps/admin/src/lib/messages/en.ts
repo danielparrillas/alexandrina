@@ -227,6 +227,7 @@ export const en: Messages = {
     status: { pending: 'Waiting', done: 'Uploaded' },
     uploadedCount: (done: number, total: number) => `${done} of ${total} uploaded`,
     continueInBackground: 'Keep going in the background',
+    uploadingCount: (count: number) => `Uploading ${count}`,
     publicWarning: 'Files are public: anyone with the address can see them, even if the post is a draft.',
     allowed: 'JPEG, PNG, WebP or AVIF images up to 5 MB; PDF, DOCX, XLSX or PPTX documents up to 25 MB.',
     kinds: { IMAGE: 'Images', DOCUMENT: 'Documents' },

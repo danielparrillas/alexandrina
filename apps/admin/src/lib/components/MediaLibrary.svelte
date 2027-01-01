@@ -15,9 +15,10 @@
   import { session } from '#lib/session.svelte.ts';
   import { toast } from '#lib/toast/toast.svelte.ts';
   import type { MediaItem } from '#lib/upload.ts';
+  import { uploads } from '#lib/uploads.svelte.ts';
   import Dialog from './Dialog.svelte';
   import Pagination from './Pagination.svelte';
-  import UploadDialog from './UploadDialog.svelte';
+  import UploadSheet from './UploadSheet.svelte';
 
   let {
     kind: fixedKind,
@@ -128,10 +129,11 @@
   <button type="button" class="btn primary upload" onclick={() => (uploadOpen = true)}>
     <Upload size={16} />
     {i18n.t.media.upload}
+    {#if uploads.active > 0}<span class="badge">{i18n.t.media.uploadingCount(uploads.active)}</span>{/if}
   </button>
 </div>
 
-<UploadDialog bind:open={uploadOpen} {kind} multiple={!onpick} onuploaded={uploaded} />
+<UploadSheet bind:open={uploadOpen} {kind} multiple={!onpick} onuploaded={uploaded} />
 
 {#if error}<div class="alert error" role="alert">{error}</div>{/if}
 
@@ -232,6 +234,10 @@
     position: relative;
     margin: 0;
     font-weight: 400;
+  }
+  .upload .badge {
+    color: inherit;
+    border-color: currentColor;
   }
   /* Móvil: buscador, tipo y botón en una sola línea; subir, debajo a lo ancho. */
   @media (max-width: 640px) {

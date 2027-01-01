@@ -225,6 +225,7 @@ export const es = {
     status: { pending: 'En espera', done: 'Subido' },
     uploadedCount: (done: number, total: number) => `${done} de ${total} subidos`,
     continueInBackground: 'Seguir en segundo plano',
+    uploadingCount: (count: number) => `Subiendo ${count}`,
     publicWarning:
       'Los archivos son públicos: cualquiera con la dirección puede verlos, aunque el post sea un borrador.',
     allowed: 'Imágenes JPEG, PNG, WebP o AVIF de hasta 5 MB; documentos PDF, DOCX, XLSX o PPTX de hasta 25 MB.',
