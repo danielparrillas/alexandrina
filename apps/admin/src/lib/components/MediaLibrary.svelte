@@ -1,10 +1,17 @@
 <script lang="ts">
+  import Copy from '@lucide/svelte/icons/copy';
+  import File from '@lucide/svelte/icons/file';
+  import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
   import FileText from '@lucide/svelte/icons/file-text';
+  import Presentation from '@lucide/svelte/icons/presentation';
+  import Search from '@lucide/svelte/icons/search';
+  import Trash from '@lucide/svelte/icons/trash';
   import Upload from '@lucide/svelte/icons/upload';
   import { MEDIA_FORMATS, MEDIA_KINDS, type MediaKind } from '@repo/shared/schemas';
   import { api, mediaUrl, unwrap } from '#lib/api.ts';
   import { errorText } from '#lib/errors.ts';
   import { formatBytes, formatDate, i18n } from '#lib/i18n.svelte.ts';
+  import { mediaFileType, mediaFormatLabel, type MediaFileType } from '#lib/media.ts';
   import { session } from '#lib/session.svelte.ts';
   import { toast } from '#lib/toast/toast.svelte.ts';
   import { uploadFile, type MediaItem } from '#lib/upload.ts';
@@ -20,6 +27,20 @@
     /** Con esta función la biblioteca sirve para elegir un archivo. */
     onpick?: (item: MediaItem) => void;
   } = $props();
+
+  const DOCUMENT_ICONS = {
+    pdf: FileText,
+    word: FileText,
+    excel: FileSpreadsheet,
+    powerpoint: Presentation,
+    other: File,
+  } satisfies Record<Exclude<MediaFileType, 'image'>, typeof File>;
+
+  /** Tipo, etiqueta del formato e icono (para los documentos) de un archivo. */
+  function describe(item: MediaItem) {
+    const type = mediaFileType(item.originalName);
+    return { type, format: mediaFormatLabel(item.originalName), Icon: type === 'image' ? File : DOCUMENT_ICONS[type] };
+  }
 
   const PAGE_SIZE = 24;
   let items = $state<MediaItem[]>([]);
@@ -109,11 +130,14 @@
 
 <div class="alert warning">{i18n.t.media.publicWarning}</div>
 
-<div class="row toolbar">
-  <form class="row grow" onsubmit={search}>
-    <input type="search" class="grow" bind:value={q} placeholder={i18n.t.app.search} aria-label={i18n.t.app.search} />
+<div class="toolbar">
+  <form class="filters" onsubmit={search}>
+    <div class="search">
+      <Search size={16} />
+      <input type="search" bind:value={q} placeholder={i18n.t.app.search} aria-label={i18n.t.app.search} />
+    </div>
     {#if !fixedKind}
-      <select bind:value={kindFilter} onchange={() => (page = 1)} aria-label={i18n.t.media.title}>
+      <select class="kind" bind:value={kindFilter} onchange={() => (page = 1)} aria-label={i18n.t.media.title}>
         <option value="">{i18n.t.app.all}</option>
         {#each MEDIA_KINDS as value (value)}<option {value}>{i18n.t.media.kinds[value]}</option>{/each}
       </select>
@@ -142,38 +166,48 @@
 {:else}
   <ul class="grid">
     {#each items as item (item.id)}
-      <li>
-        <button type="button" class="thumb" disabled={!onpick} onclick={() => onpick?.(item)} title={item.originalName}>
-          {#if item.kind === 'IMAGE'}
-            <img src={mediaUrl(item.key)} alt={item.originalName} loading="lazy" />
-          {:else}
-            <FileText size={40} />
-          {/if}
-        </button>
-        <div class="meta">
-          <strong title={item.originalName}>{item.originalName}</strong>
-          <span class="muted">{formatBytes(item.size)} · {formatDate(item.createdAt)}</span>
-          {#if !onpick}
-            <div class="row actions">
-              <button type="button" class="btn small" onclick={() => copy(item)}>{i18n.t.media.copyLink}</button>
-              {#if session.isAdmin}
-                <button
-                  type="button"
-                  class="btn small danger"
-                  onclick={() => {
-                    toDelete = item;
-                    confirmOpen = true;
-                  }}>{i18n.t.app.delete}</button
-                >
-              {/if}
-            </div>
-          {/if}
-        </div>
-      </li>
+      {@render card(item, describe(item))}
     {/each}
   </ul>
   <Pagination bind:page pageSize={PAGE_SIZE} {total} />
 {/if}
+
+{#snippet card(item: MediaItem, file: ReturnType<typeof describe>)}
+  <li class="file {file.type}">
+    <button type="button" class="thumb" disabled={!onpick} onclick={() => onpick?.(item)} title={item.originalName}>
+      {#if file.type === 'image'}
+        <img src={mediaUrl(item.key)} alt={item.originalName} loading="lazy" />
+      {:else}
+        <span class="doc-icon"><file.Icon size={40} strokeWidth={1.5} /></span>
+      {/if}
+      {#if file.format}<span class="format" title={i18n.t.media.fileTypes[file.type]}>{file.format}</span>{/if}
+    </button>
+    <div class="meta">
+      <strong title={item.originalName}>{item.originalName}</strong>
+      <span class="muted">{formatBytes(item.size)} · {formatDate(item.createdAt)}</span>
+      {#if !onpick}
+        <div class="actions">
+          <button type="button" class="btn small grow" onclick={() => copy(item)}>
+            <Copy size={14} />
+            {i18n.t.media.copyLink}
+          </button>
+          {#if session.isAdmin}
+            <button
+              type="button"
+              class="btn small icon-only danger"
+              title={i18n.t.app.delete}
+              aria-label="{i18n.t.app.delete}: {item.originalName}"
+              onclick={() => {
+                toDelete = item;
+                confirmOpen = true;
+              }}><Trash size={14} /></button
+            >
+          {/if}
+        </div>
+      {/if}
+    </div>
+  </li>
+{/snippet}
 
 <Dialog bind:open={confirmOpen} title={i18n.t.app.delete}>
   <p>{toDelete ? i18n.t.media.deleteConfirm(toDelete.originalName) : ''}</p>
@@ -185,7 +219,37 @@
 
 <style>
   .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
     margin-bottom: 0.25rem;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: min(100%, 320px);
+  }
+  .search {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+    color: var(--muted);
+  }
+  .search :global(svg) {
+    position: absolute;
+    inset-inline-start: 0.6rem;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  .search input {
+    padding-inline-start: 2rem;
+  }
+  .kind {
+    width: auto;
   }
   .upload {
     position: relative;
@@ -210,25 +274,71 @@
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     gap: 0.75rem;
   }
-  li {
+  /* Cada tipo tiene su color: el icono, la etiqueta del formato y el fondo de la miniatura. */
+  .file {
+    --type-color: var(--muted);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--surface);
+    transition: border-color 0.15s;
+  }
+  .file:hover {
+    border-color: color-mix(in oklab, var(--type-color) 45%, var(--border));
+  }
+  .file.image {
+    --type-color: light-dark(#475569, #cbd5e1);
+  }
+  .file.pdf {
+    --type-color: light-dark(#dc2626, #f87171);
+  }
+  .file.word {
+    --type-color: light-dark(#2563eb, #60a5fa);
+  }
+  .file.excel {
+    --type-color: light-dark(#16a34a, #4ade80);
+  }
+  .file.powerpoint {
+    --type-color: light-dark(#ea580c, #fb923c);
   }
   .thumb {
+    position: relative;
     display: grid;
     place-items: center;
     width: 100%;
     aspect-ratio: 4 / 3;
     border: none;
-    background: var(--bg);
-    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklab, var(--type-color) 9%, var(--bg));
+    color: var(--type-color);
     padding: 0;
     cursor: pointer;
   }
   .thumb:disabled {
     cursor: default;
+  }
+  .doc-icon {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--type-color) 14%, transparent);
+  }
+  .format {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-start: 0.5rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: light-dark(var(--type-color), color-mix(in oklab, var(--type-color) 55%, #000));
+  }
+  .image .format {
+    background: rgb(15 23 42 / 0.75);
   }
   .thumb img {
     width: 100%;
@@ -247,7 +357,11 @@
     white-space: nowrap;
   }
   .actions {
+    display: flex;
     gap: 0.35rem;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
+  }
+  .actions .grow {
+    justify-content: center;
   }
 </style>
