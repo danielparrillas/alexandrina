@@ -42,7 +42,6 @@ export const es = {
     collapse: 'Contraer menú',
     expand: 'Expandir menú',
     openMenu: 'Abrir menú',
-    back: 'Volver',
   },
   login: {
     title: 'Acceso al panel',
@@ -185,6 +184,8 @@ export const es = {
       undo: 'Deshacer',
       redo: 'Rehacer',
       shortcut: (label: string, keys: string) => `${label} (${keys})`,
+      expand: 'Expandir editor',
+      collapse: 'Reducir editor',
       unsupported:
         'Este contenido usa Markdown que el editor visual cambiaría (por ejemplo, dos listas seguidas con distinta viñeta, que se unirían). Se muestra en Markdown para no alterarlo.',
       linkTitle: 'Enlace',

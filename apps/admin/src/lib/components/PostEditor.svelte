@@ -323,10 +323,7 @@
 {:else if sections.length === 0}
   <div class="alert warning">{i18n.t.posts.needsSection}</div>
 {:else}
-  <!-- A pantalla completa: el texto a la izquierda y los datos del post en una
-       columna a la derecha; en pantallas estrechas, uno bajo el otro. -->
-  <div class="layout">
-  <section class="card grid-2 meta">
+  <section class="card grid-2">
     <div class="field">
       <label for="section">{i18n.t.posts.section}</label>
       <select
@@ -359,7 +356,7 @@
     </div>
   </section>
 
-  <section class="card content">
+  <section class="card">
     <LocaleTabs {locales} bind:active>
       {#snippet badge(locale)}
         {#if issues.some((i) => i.locale === locale)}
@@ -474,7 +471,6 @@
       </button>
     {/if}
   </section>
-  </div>
 {/if}
 
 <MediaPicker bind:open={pickImage} kind="IMAGE" onpick={(item) => contentEditor?.insertImage(item)} />
@@ -553,23 +549,5 @@
   .tab-error {
     display: inline-flex;
     color: var(--danger);
-  }
-  @media (min-width: 1100px) {
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
-      gap: 0 1.5rem;
-      align-items: start;
-    }
-    .content {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .meta {
-      grid-column: 2;
-      grid-row: 1;
-      position: sticky;
-      top: calc(var(--header-height) + 1rem);
-    }
   }
 </style>

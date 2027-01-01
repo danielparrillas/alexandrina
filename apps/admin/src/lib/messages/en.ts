@@ -44,7 +44,6 @@ export const en: Messages = {
     collapse: 'Collapse menu',
     expand: 'Expand menu',
     openMenu: 'Open menu',
-    back: 'Back',
   },
   login: {
     title: 'Admin access',
@@ -187,6 +186,8 @@ export const en: Messages = {
       undo: 'Undo',
       redo: 'Redo',
       shortcut: (label: string, keys: string) => `${label} (${keys})`,
+      expand: 'Expand editor',
+      collapse: 'Shrink editor',
       unsupported:
         "This content uses Markdown the visual editor would change (for example, two adjacent lists with different bullets, which would merge). It's shown as Markdown so it stays as is.",
       linkTitle: 'Link',
