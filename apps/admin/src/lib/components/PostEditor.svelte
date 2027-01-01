@@ -58,6 +58,9 @@
   let contentEditor: ContentEditor | undefined = $state();
   // El contenido se escribe en un editor a pantalla completa, con su propio «Guardar».
   let contentOpen = $state(false);
+  // El contenido al abrir la pantalla completa (o al guardar en ella): «Salir sin
+  // guardar» vuelve a él.
+  let contentBase = $state('');
   let pickImage = $state(false);
   let pickDocument = $state(false);
   let copySource = $state<Locale | null>(null);
@@ -204,7 +207,8 @@
     };
   }
 
-  async function save() {
+  /** Guarda el post; devuelve si se guardó. */
+  async function save(): Promise<boolean> {
     busy = true;
     issues = [];
     const found = draftIssues(drafts, [active, ...locales.filter((l) => l !== active)], !postId);
@@ -213,7 +217,7 @@
       toast.error(i18n.t.errors.VALIDATION);
       busy = false;
       await reveal(found);
-      return;
+      return false;
     }
     let failing: Locale | null = null;
     try {
@@ -228,7 +232,7 @@
         toast.success(i18n.t.posts.created);
         await site.refreshStatus();
         await goto(`/posts/${created.id}`, { replace: true });
-        return;
+        return true;
       }
       const before = JSON.parse(saved) as { sectionId: string; author: string; coverImage: string | null; drafts: typeof drafts };
       let unpublished = false;
@@ -257,14 +261,27 @@
       if (unpublished) toast.info(i18n.t.posts.unpublished);
       else toast.success(i18n.t.app.saved);
       await site.refreshStatus();
+      return true;
     } catch (e) {
       toast.error(errorText(e));
       issues = apiIssues(invalidFields(e), failing);
       if (failing && failing !== active) active = failing;
       await reveal(issues);
+      return false;
     } finally {
       busy = false;
     }
+  }
+
+  function openContent() {
+    contentBase = draft.content;
+    contentOpen = true;
+  }
+
+  async function saveContent(): Promise<boolean> {
+    const ok = await save();
+    if (ok) contentBase = draft.content;
+    return ok;
   }
 
   async function confirmDelete() {
@@ -457,7 +474,7 @@
       </div>
     {/if}
 
-    <ContentPreview value={draft.content} mediaUrl={MEDIA_URL} invalid={Boolean(issueFor('content'))} onedit={() => (contentOpen = true)} />
+    <ContentPreview value={draft.content} mediaUrl={MEDIA_URL} invalid={Boolean(issueFor('content'))} onedit={openContent} />
     {@render fieldError('content')}
 
     {#if postId && session.isAdmin && draft.exists}
@@ -474,15 +491,20 @@
   subtitle={localeName(active)}
   {busy}
   canSave={dirty && Boolean(sectionId)}
-  onsave={save}
+  changed={draft.content !== contentBase}
+  onsave={saveContent}
+  ondiscard={() => update({ content: contentBase })}
   onopened={() => contentEditor?.focus()}
 >
+  {#snippet children(bar)}
   <!-- Un editor por idioma: el historial de deshacer no pasa de una pestaña a otra. -->
   {#key active}
     <ContentEditor
       bind:this={contentEditor}
       id="content"
       page
+      leading={bar.leading}
+      trailing={bar.trailing}
       value={draft.content}
       mediaUrl={MEDIA_URL}
       onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
@@ -491,6 +513,7 @@
     />
     <div class="page-error">{@render fieldError('content')}</div>
   {/key}
+  {/snippet}
 </ContentScreen>
 
 <MediaPicker bind:open={pickImage} kind="IMAGE" onpick={(item) => contentEditor?.insertImage(item)} />

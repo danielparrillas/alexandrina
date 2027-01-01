@@ -50,4 +50,44 @@ describe('ContentScreen', () => {
     await expect.element(modal).toBeVisible();
     await userEvent.keyboard('{Escape}');
   });
+
+  it('cerrar, título, formato y «Guardar» van en una sola barra', async () => {
+    const screen = await render(Harness, { props: { initial: 'Hola' } });
+    await screen.getByRole('button', { name: 'Editar contenido' }).click();
+    const modal = screen.getByRole('dialog', { name: 'Mi post' });
+    const bar = modal.getByRole('toolbar', { name: 'Formato' }).element().parentElement;
+    expect(bar?.contains(modal.getByRole('button', { name: 'Cerrar' }).element())).toBe(true);
+    expect(bar?.contains(modal.getByRole('heading', { name: 'Mi post' }).element())).toBe(true);
+    expect(bar?.contains(modal.getByRole('button', { name: 'Guardar' }).element())).toBe(true);
+    expect(bar?.contains(modal.getByRole('button', { name: 'Markdown' }).element())).toBe(true);
+  });
+
+  it('con cambios, salir pregunta: sin guardar deja el texto como estaba; guardar y salir lo guarda', async () => {
+    const screen = await render(Harness, { props: { initial: 'Hola' } });
+    const modal = screen.getByRole('dialog', { name: 'Mi post' });
+    const confirm = screen.getByRole('dialog', { name: '¿Guardar los cambios?' });
+
+    await screen.getByRole('button', { name: 'Editar contenido' }).click();
+    await userEvent.keyboard('{End} mundo');
+    await modal.getByRole('button', { name: 'Cerrar' }).click();
+    await expect.element(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Salir sin guardar' }).click();
+    await expect.element(modal).not.toBeInTheDocument();
+    expect(screen.container.querySelector('.preview')?.textContent?.trim()).toBe('Hola');
+    await expect.element(screen.getByTestId('saves')).toHaveTextContent('0');
+
+    // Con Escape también pregunta; «Cancelar» sigue en el editor.
+    await screen.getByRole('button', { name: 'Editar contenido' }).click();
+    await userEvent.keyboard('{End} otra vez');
+    await userEvent.keyboard('{Escape}');
+    await expect.element(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Cancelar' }).click();
+    await expect.element(modal).toBeVisible();
+
+    await modal.getByRole('button', { name: 'Cerrar' }).click();
+    await confirm.getByRole('button', { name: 'Guardar y salir' }).click();
+    await expect.element(modal).not.toBeInTheDocument();
+    await expect.element(screen.getByTestId('saves')).toHaveTextContent('1');
+    await expect.element(screen.getByTestId('saved')).toHaveTextContent('Hola otra vez');
+  });
 });

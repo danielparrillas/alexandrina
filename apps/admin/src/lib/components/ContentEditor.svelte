@@ -71,6 +71,7 @@
   import { documentLabel, linkHref, youtubeId } from '#lib/posts.ts';
   import { type EditorMode, preferences } from '#lib/preferences.svelte.ts';
   import type { MediaItem } from '#lib/upload.ts';
+  import type { Snippet } from 'svelte';
   import Dialog from './Dialog.svelte';
   import MarkdownSource from './MarkdownSource.svelte';
 
@@ -82,6 +83,8 @@
     onpickmedia,
     invalid = false,
     page = false,
+    leading,
+    trailing,
   }: {
     id: string;
     value: string;
@@ -93,6 +96,9 @@
     invalid?: boolean;
     /** Hoja centrada y alta, para el editor a pantalla completa. */
     page?: boolean;
+    /** En modo hoja, lo que va a los lados de la barra (cerrar, título, guardar). */
+    leading?: Snippet;
+    trailing?: Snippet;
   } = $props();
 
   const uid = $props.id();
@@ -410,9 +416,7 @@
 </script>
 
 <div class={{ field: true, page }}>
-  <div class="row head">
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-    <label id={labelId} for={visual ? undefined : id} class="grow" onclick={focusEditor}>{i18n.t.posts.fields.content}</label>
+  {#snippet modes()}
     <div class="modes" role="group" aria-label={i18n.t.posts.editor.modes}>
       <button type="button" class={{ on: visual }} aria-pressed={visual} onclick={() => setMode('visual')}>
         {i18n.t.posts.editor.visual}
@@ -421,11 +425,20 @@
         {i18n.t.posts.editor.markdown}
       </button>
     </div>
+  {/snippet}
+  <!-- En modo hoja no hay fila de título: todo va en la barra, y la etiqueta queda
+       solo para lectores de pantalla. -->
+  <div class={{ row: true, head: true, 'visually-hidden': page }}>
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+    <label id={labelId} for={visual ? undefined : id} class="grow" onclick={focusEditor}>{i18n.t.posts.fields.content}</label>
+    {#if !page}{@render modes()}{/if}
   </div>
 
   {#if blocked}<div class="alert info" role="status">{i18n.t.posts.editor.unsupported}</div>{/if}
 
   <div class={{ box: true, invalid }}>
+    <div class="toolbar-row">
+    {#if page}<div class="lead">{@render leading?.()}</div>{/if}
     <div class="toolbar" role="toolbar" aria-label={i18n.t.posts.editor.toolbar}>
       {#if visual && snapshot}
         <select
@@ -459,18 +472,32 @@
           {/each}
         {/each}
       {/if}
-      <span class="grow"></span>
-      <button type="button" class="btn small" onmousedown={(event) => event.preventDefault()} onclick={() => onpickmedia('IMAGE')}>
-        <ImageIcon size={14} />
-        {i18n.t.posts.insertImage}
-      </button>
-      <button type="button" class="btn small" onmousedown={(event) => event.preventDefault()} onclick={() => onpickmedia('DOCUMENT')}>
-        <FileText size={14} />
-        {i18n.t.posts.insertDocument}
+      <!-- En modo hoja los botones de insertar son iconos, para que todo quepa en una fila. -->
+      <span class={page ? 'sep' : 'grow'} aria-hidden="true"></span>
+      <button
+        type="button"
+        class={page ? 'tool' : 'btn small'}
+        title={page ? i18n.t.posts.insertImage : undefined}
+        onmousedown={(event) => event.preventDefault()}
+        onclick={() => onpickmedia('IMAGE')}
+      >
+        <ImageIcon size={page ? 16 : 14} />
+        <span class={{ 'visually-hidden': page }}>{i18n.t.posts.insertImage}</span>
       </button>
       <button
         type="button"
-        class="btn small"
+        class={page ? 'tool' : 'btn small'}
+        title={page ? i18n.t.posts.insertDocument : undefined}
+        onmousedown={(event) => event.preventDefault()}
+        onclick={() => onpickmedia('DOCUMENT')}
+      >
+        <FileText size={page ? 16 : 14} />
+        <span class={{ 'visually-hidden': page }}>{i18n.t.posts.insertDocument}</span>
+      </button>
+      <button
+        type="button"
+        class={page ? 'tool' : 'btn small'}
+        title={page ? i18n.t.posts.insertVideo : undefined}
         onmousedown={(event) => event.preventDefault()}
         onclick={() => {
           videoUrl = '';
@@ -479,14 +506,16 @@
           videoOpen = true;
         }}
       >
-        <Video size={14} />
-        {i18n.t.posts.insertVideo}
+        <Video size={page ? 16 : 14} />
+        <span class={{ 'visually-hidden': page }}>{i18n.t.posts.insertVideo}</span>
       </button>
       {#if !visual}
         <button type="button" class="btn small" aria-pressed={preview} onclick={() => (preview = !preview)}>
           {preview ? i18n.t.posts.write : i18n.t.posts.preview}
         </button>
       {/if}
+    </div>
+    {#if page}<div class="trail">{@render modes()}{@render trailing?.()}</div>{/if}
     </div>
 
     {#if visual && image}
@@ -652,28 +681,93 @@
     color: var(--primary-text);
     font-weight: 600;
   }
-  /* Modo hoja (editor a pantalla completa): el texto en una hoja centrada, con
-     la barra de formato pegada arriba del área que se desplaza. */
+  /* Sin modo hoja, la fila de la barra no existe como caja: la barra es la de siempre. */
+  .toolbar-row {
+    display: contents;
+  }
+  /* Modo hoja (editor a pantalla completa): una sola barra fija arriba, a todo el
+     ancho, con cerrar y título a la izquierda, el formato y guardar a la derecha;
+     debajo, el texto en una hoja centrada. */
   .page {
     margin: 0;
   }
-  .page > :global(*) {
+  .page .box {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .page .toolbar-row {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'lead tools trail';
+    align-items: center;
+    gap: 0.35rem 1rem;
+    min-height: var(--header-height);
+    padding: 0.4rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .lead,
+  .trail {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .lead {
+    grid-area: lead;
+  }
+  .trail {
+    grid-area: trail;
+    justify-content: flex-end;
+  }
+  .page .toolbar {
+    grid-area: tools;
+    position: static;
+    flex-wrap: nowrap;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  /* Si no cabe en una fila, las herramientas bajan enteras a una segunda. */
+  @media (max-width: 1180px) {
+    .page .toolbar-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'lead trail'
+        'tools tools';
+    }
+    .page .toolbar {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+  .page .box > :not(.toolbar-row),
+  .page > .alert {
     max-width: 900px;
     margin-inline: auto;
   }
-  .page .head {
-    padding-top: 1rem;
+  .page .context-bar {
+    margin-top: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
   }
-  .page .box {
+  .page .visual,
+  .page .preview,
+  .page .box > :global(.source) {
+    margin-block: 1.5rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
     box-shadow: var(--shadow);
-  }
-  .page .toolbar {
-    top: 0;
   }
   .page .preview,
   .page .visual :global(.pm-content),
   .page :global(.layer) {
-    min-height: calc(100dvh - 12rem);
+    min-height: calc(100dvh - 8rem);
   }
   .page .preview,
   .page .visual :global(.pm-content) {
@@ -681,8 +775,16 @@
     font-size: 1.05rem;
   }
   @media (max-width: 640px) {
-    .page .head {
-      padding-top: 0.5rem;
+    .page .toolbar-row {
+      padding: 0.35rem 0.5rem;
+    }
+    .page .toolbar {
+      justify-content: flex-start;
+    }
+    .page .visual,
+    .page .preview,
+    .page .box > :global(.source) {
+      margin: 0.5rem;
     }
     .page .preview,
     .page .visual :global(.pm-content) {

@@ -27,6 +27,9 @@
   let contentEditor: ContentEditor | undefined = $state();
   // El texto se escribe en un editor a pantalla completa, con su propio «Guardar».
   let contentOpen = $state(false);
+  // El texto al abrir la pantalla completa (o al guardar en ella): «Salir sin
+  // guardar» vuelve a él.
+  let contentBase = $state('');
   let pickImage = $state(false);
   let pickDocument = $state(false);
   let leaveOpen = $state(false);
@@ -50,8 +53,9 @@
     if (session.isAdmin) load();
   });
 
-  async function save() {
-    if (!texts) return;
+  /** Guarda el texto de todos los idiomas; devuelve si se guardó. */
+  async function save(): Promise<boolean> {
+    if (!texts) return false;
     busy = true;
     invalid = new Set();
     try {
@@ -60,12 +64,25 @@
       texts = { ...result.about };
       await site.refreshStatus();
       toast.success(i18n.t.app.saved);
+      return true;
     } catch (e) {
       toast.error(errorText(e));
       invalid = invalidFields(e);
+      return false;
     } finally {
       busy = false;
     }
+  }
+
+  function openContent() {
+    contentBase = texts?.[active] ?? '';
+    contentOpen = true;
+  }
+
+  async function saveContent(): Promise<boolean> {
+    const ok = await save();
+    if (ok) contentBase = texts?.[active] ?? '';
+    return ok;
   }
 
   const dirty = $derived(texts !== null && aboutChanged(texts, saved));
@@ -113,7 +130,7 @@
         value={texts[active] ?? ''}
         mediaUrl={MEDIA_URL}
         invalid={invalid.has(`about.${active}`)}
-        onedit={() => (contentOpen = true)}
+        onedit={openContent}
       />
     </section>
 
@@ -129,9 +146,12 @@
   subtitle={localeName(active)}
   {busy}
   canSave={dirty}
-  onsave={save}
+  changed={(texts?.[active] ?? '') !== contentBase}
+  onsave={saveContent}
+  ondiscard={() => texts && (texts[active] = contentBase)}
   onopened={() => contentEditor?.focus()}
 >
+  {#snippet children(bar)}
   {#if texts}
     <!-- Un editor por idioma: el historial de deshacer no pasa de una pestaña a otra. -->
     {#key active}
@@ -139,6 +159,8 @@
         bind:this={contentEditor}
         id="about-{active}"
         page
+        leading={bar.leading}
+        trailing={bar.trailing}
         value={texts[active] ?? ''}
         mediaUrl={MEDIA_URL}
         onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
@@ -147,6 +169,7 @@
       />
     {/key}
   {/if}
+  {/snippet}
 </ContentScreen>
 
 <MediaPicker bind:open={pickImage} kind="IMAGE" onpick={(item) => contentEditor?.insertImage(item)} />
