@@ -375,6 +375,62 @@ p {
   opacity: 1;
   font-weight: 600;
   border-bottom-color: var(--accent);
+  /* La fila abre desplazada hasta la sección actual, aunque esté fuera de la pantalla
+     (sin JavaScript; los navegadores que no lo admiten la abren al principio). */
+  scroll-initial-target: nearest;
+}
+
+/* En móvil la marca y el idioma van en una sola fila de alto fijo, y el encabezado se
+   pega con un `top` negativo igual a esa fila: al desplazarse, la fila sube y solo las
+   secciones quedan fijas, sin tapar media pantalla. */
+@media (max-width: 40rem) {
+  .site-header {
+    --header-top-height: 3.75rem;
+    top: calc(-1 * var(--header-top-height));
+  }
+
+  .header-top {
+    flex-wrap: nowrap;
+    height: var(--header-top-height);
+    padding-block: 0;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 0.55rem;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .brand img {
+    max-height: 2.25rem;
+  }
+
+  .brand-mark {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+  }
+
+  .brand-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .languages {
+    flex: none;
+  }
+
+  .languages.compact a {
+    padding-block: 0.35rem;
+  }
+
+  .main-nav a {
+    padding-block: 0.75rem;
+  }
 }
 
 /* Portada */
@@ -568,6 +624,56 @@ p {
 
 .section-card:hover .section-number {
   color: var(--accent-text);
+}
+
+/* En móvil la tarjeta se vuelve una fila: icono a la izquierda y texto a la derecha,
+   para que diez secciones no ocupen diez pantallas. */
+@media (max-width: 40rem) {
+  .section-grid {
+    gap: 0.75rem;
+  }
+
+  .section-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    padding: 1.1rem 1.15rem;
+  }
+
+  .section-card-top {
+    display: contents;
+  }
+
+  .section-card .section-icon {
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+
+  .section-number {
+    position: absolute;
+    top: 1.15rem;
+    inset-inline-end: 1.15rem;
+    font-size: 1rem;
+  }
+
+  .section-card h3,
+  .section-card p {
+    grid-column: 2;
+  }
+
+  .section-card h3 {
+    margin-bottom: 0.25rem;
+    padding-inline-end: 2rem;
+    font-size: 1.05rem;
+  }
+
+  .section-card p {
+    font-size: 0.9rem;
+  }
+
+  .section-card .section-count {
+    padding-top: 0.5rem;
+  }
 }
 
 .section-icon {
@@ -854,6 +960,9 @@ p {
   margin-block: 0 2.5rem;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  /* Una portada vertical se recorta en vez de ocupar varias pantallas. */
+  max-height: 80svh;
+  object-fit: cover;
 }
 
 /* Contenido del post */
@@ -911,7 +1020,10 @@ p {
   border-top: 1px solid var(--border);
 }
 
+/* Una imagen vertical no debe ocupar varias pantallas: se limita al alto de la ventana
+   (conserva la proporción). */
 .prose img {
+  max-height: 80svh;
   border-radius: 0.6rem;
 }
 
@@ -971,7 +1083,7 @@ p {
 
 .prose figure img {
   display: block;
-  width: 100%;
+  margin-inline: auto;
 }
 
 .prose figcaption {
@@ -1199,7 +1311,54 @@ p {
   }
 }
 
+/* En pantallas táctiles el :hover se queda pegado tras tocar: sin desplazamientos. */
+@media (hover: none) {
+  .button:hover,
+  .section-card:hover,
+  .post-card:hover,
+  .post-card:hover img.post-card-cover {
+    transform: none;
+  }
+}
+
 /* Con el encabezado fijo, los anclas no deben quedar tapadas. */
 [id] {
   scroll-margin-top: 8rem;
+}
+
+/* En móvil solo queda fija la fila de secciones. */
+@media (max-width: 40rem) {
+  [id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* Enlaces de texto más altos para tocarlos con el dedo, sin cambiar el aspecto. */
+  .breadcrumb a,
+  .back a,
+  .footer-col li a,
+  .footer-grid p a {
+    display: inline-block;
+    padding-block: 0.35rem;
+  }
+
+  .breadcrumb ol {
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-col ul {
+    gap: 0;
+  }
+
+  .footer-sections li {
+    margin-bottom: 0;
+  }
+
+  .footer-col ul.social {
+    gap: 0.5rem;
+  }
+
+  .footer-col ul.social a {
+    padding-inline: 0.85rem;
+  }
 }
