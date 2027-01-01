@@ -241,6 +241,12 @@ importers:
       '@sveltejs/vite-plugin-svelte':
         specifier: 7.4.0
         version: 7.4.0(svelte@5.64.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+      '@vitest/browser-playwright':
+        specifier: 5.1.2
+        version: 5.1.2(playwright@1.65.1)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)
+      playwright:
+        specifier: 1.65.1
+        version: 1.65.1
       svelte:
         specifier: 5.64.0
         version: 5.64.0
@@ -253,6 +259,12 @@ importers:
       vite:
         specifier: 8.4.6
         version: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+      vitest-browser-svelte:
+        specifier: 3.1.0
+        version: 3.1.0(svelte@5.64.0)(vitest@5.1.2)
 
   apps/api:
     dependencies:
@@ -264,7 +276,7 @@ importers:
         version: link:../../packages/shared
       better-auth:
         specifier: 1.7.32
-        version: 1.7.32(@sveltejs/kit@3.7.1(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(svelte@5.64.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10))(svelte@5.64.0)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+        version: 1.7.32(@sveltejs/kit@3.7.1(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(svelte@5.64.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10))(svelte@5.64.0)(vitest@5.1.2)
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10)
@@ -280,7 +292,7 @@ importers:
         version: 2.2.3(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))(workerd@1.20261217.1)
       '@cloudflare/vitest-plugin':
         specifier: 1.13.2
-        version: 1.13.2(@types/node@24.19.5)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))
+        version: 1.13.2(@types/node@24.19.5)(vitest@5.1.2)
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -295,7 +307,7 @@ importers:
         version: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+        version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
 
   apps/web:
     dependencies:
@@ -321,6 +333,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
 
   packages/shared:
     dependencies:
@@ -340,6 +355,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
 
 packages:
 
@@ -556,6 +574,9 @@ packages:
 
   '@better-fetch/fetch@1.3.3':
     resolution: {integrity: sha512-U6SlDt/GUWtK2JAxS/NhdoYTEim+EL1G5byz2TUj83KjLZBUpYzb5SmX0aXaCnbGkAjFKnV/o/0+cyXMbEcqqg==}
+
+  '@blazediff/core@1.10.0':
+    resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
   '@bruits/satteri-android-arm64@0.11.7':
     resolution: {integrity: sha512-ej+1rIKs+yb6/OtcIe1SO22OXjJV0qqUopl5VNZF8Sqc/Pj4m1DXoqBQsPxW5OUYYiDUymIy6hnnn8M78VYk2w==}
@@ -1860,6 +1881,12 @@ packages:
       svelte: ^5.46.4
       vite: ^8.0.0-beta.7 || ^8.0.0
 
+  '@testing-library/svelte-core@1.1.3':
+    resolution: {integrity: sha512-KkMAvXeWorxN2Yn0kdC1lfoAItxpoj4uOWzxK5leDrNxonLvS5nwBFvztrroyTszQ0Wf/EU6iLT8JhY5qcn22g==}
+    engines: {node: '>=16'}
+    peerDependencies:
+      svelte: ^3 || ^4 || ^5 || ^5.0.0-next.0
+
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
@@ -1899,6 +1926,17 @@ packages:
   '@ungap/structured-clone@1.4.1':
     resolution: {integrity: sha512-Xbfi8Fb8nlnv2fxnjYiTB2lBaeXxMK6v7n+mQsSAZ6F1I8GA8Bv5j01/rjIPswXU2tRL34ZdWBqMYDpGxPpNcA==}
 
+  '@vitest/browser-playwright@5.1.2':
+    resolution: {integrity: sha512-fwkxsv+FGONg0liOTRJ0zEvxf0phquLCshOM3Ufg3o/zAvb/5bN3GPT0Y/pcx6V3+skbDF7FZu++yaOChFQIjA==}
+    peerDependencies:
+      playwright: '*'
+      vitest: 5.1.2
+
+  '@vitest/browser@5.1.2':
+    resolution: {integrity: sha512-UvTlIB4osaz0vknd6wLEs8EOC2HVQ2XdzN8FFzXQTHfOpzEjWYMHtSYQpLstJkipMrr+XoqJyys44J9TgFNiXA==}
+    peerDependencies:
+      vitest: 5.1.2
+
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
@@ -1910,8 +1948,19 @@ packages:
       vite:
         optional: true
 
+  '@vitest/pretty-format@5.1.2':
+    resolution: {integrity: sha512-aaeiHM63x1qrqbna6ojDhSc4IVZ7oTLPlpeqkkt2YwHTMo/uM6FhcCJiCeW75yFgn9i6yrUcIdZSRFv0YjqxTg==}
+
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
+
+  '@vitest/ui@5.1.2':
+    resolution: {integrity: sha512-BLWlcNBuk8vb8RyJYU3ccizWsCRjB5vcuIKMSLK46ClZOR0d1z6PyyfmJ6bJHgWdJSDHTUjCIncni0Tlp2bkhw==}
+    peerDependencies:
+      vitest: 5.1.2
+
+  '@vitest/utils@5.1.2':
+    resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
   '@volar/kit@2.4.36':
     resolution: {integrity: sha512-/P+q2JuI+K5LLRnbgSF6twYqoS0giGD7hMVIVwlz5/vCRWFsyfTgJIWt0dbTe4mv0gmYUJcdxesrBzStB7r+lw==}
@@ -2146,6 +2195,9 @@ packages:
   common-ancestor-path@2.0.0:
     resolution: {integrity: sha512-dnN3ibLeoRf2HNC+OlCiNc5d2zxbLJXOtiZUudNFSXZrNSydxcCsSpRzXwfu7BBWCIfHPw+xTayeBvJCP/D8Ng==}
     engines: {node: '>= 18'}
+
+  convert-source-map@2.0.0:
+    resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
   cookie-es@1.2.3:
     resolution: {integrity: sha512-lXVyvUvrNXblMqzIRrxHb57UUVmqsSWlxqt3XIjCkUP0wDAf6uicO6KMbEgYrMNtEvWgWHwe42CKxPu9MYAnWw==}
@@ -2407,6 +2459,12 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
+  flatted@3.6.1:
+    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
   flattie@1.1.1:
     resolution: {integrity: sha512-9UbaD6XdAL97+k/n+N7JwX46K/M6Zc6KcFYskrYL8wbBV/Uyk0CTAMY0VT+qiK5PM7AIc9aTWYtq65U7T+aCNQ==}
@@ -2729,6 +2787,20 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
+  playwright-core@1.65.1:
+    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.1:
+    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  pngjs@7.0.0:
+    resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
+    engines: {node: '>=14.19.0'}
+
   postcss@8.5.35:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
@@ -2930,6 +3002,10 @@ packages:
   tinyps@0.5.2:
     resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
 
+  tinyrainbow@3.2.1:
+    resolution: {integrity: sha512-r3yUlyWK2Y942xGPwo7OOb0Qsb6/XtFfcyZxbCbvHjhg5BsyjbWwaWIrubnOprzT22aJQo5JgC4ChRlg6AscgA==}
+    engines: {node: '>=14.0.0'}
+
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
     engines: {node: '>=6'}
@@ -3128,6 +3204,12 @@ packages:
     peerDependenciesMeta:
       vite:
         optional: true
+
+  vitest-browser-svelte@3.1.0:
+    resolution: {integrity: sha512-+EBXSed6NArmzOC2DY4v9sI5n9TMIyfkMnewbXNQ7sR5IckQTCx7g1BbLdkH7kzm/tkgG/eEbRYlMWSbVfBtWA==}
+    peerDependencies:
+      svelte: ^3 || ^4 || ^5 || ^5.0.0-next.0
+      vitest: ^4.0.0 || ^5.0.0
 
   vitest@5.1.2:
     resolution: {integrity: sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw==}
@@ -3577,6 +3659,8 @@ snapshots:
 
   '@better-fetch/fetch@1.3.3': {}
 
+  '@blazediff/core@1.10.0': {}
+
   '@bruits/satteri-android-arm64@0.11.7':
     optional: true
 
@@ -3672,12 +3756,12 @@ snapshots:
       - utf-8-validate
       - workerd
 
-  '@cloudflare/vitest-plugin@1.13.2(@types/node@24.19.5)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))':
+  '@cloudflare/vitest-plugin@1.13.2(@types/node@24.19.5)(vitest@5.1.2)':
     dependencies:
       cjs-module-lexer: 1.2.3
       esbuild: 0.28.2
       miniflare: 5.20261217.1(@types/node@24.19.5)
-      vitest: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
       zod: 4.6.6
     transitivePeerDependencies:
       - '@types/node'
@@ -4461,6 +4545,10 @@ snapshots:
       vite: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
 
+  '@testing-library/svelte-core@1.1.3(svelte@5.64.0)':
+    dependencies:
+      svelte: 5.64.0
+
   '@tybys/wasm-util@0.10.5':
     dependencies:
       tslib: 2.9.1
@@ -4505,6 +4593,37 @@ snapshots:
 
   '@ungap/structured-clone@1.4.1': {}
 
+  '@vitest/browser-playwright@5.1.2(playwright@1.65.1)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)':
+    dependencies:
+      '@vitest/browser': 5.1.2(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+      playwright: 1.65.1
+      tinyrainbow: 3.2.1
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+
+  '@vitest/browser@5.1.2(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)':
+    dependencies:
+      '@blazediff/core': 1.10.0
+      '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+      '@vitest/ui': 5.1.2(vitest@5.1.2)
+      '@vitest/utils': 5.1.2
+      magic-string: 1.5.4
+      pngjs: 7.0.0
+      sirv: 3.0.2
+      tinyrainbow: 3.2.1
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - msw
+      - utf-8-validate
+      - vite
+
   '@vitest/mocker@5.1.2(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -4514,7 +4633,27 @@ snapshots:
     optionalDependencies:
       vite: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)
 
+  '@vitest/pretty-format@5.1.2':
+    dependencies:
+      tinyrainbow: 3.2.1
+
   '@vitest/spy@5.1.2': {}
+
+  '@vitest/ui@5.1.2(vitest@5.1.2)':
+    dependencies:
+      '@vitest/utils': 5.1.2
+      fflate: 0.8.4
+      flatted: 3.6.1
+      pathe: 2.0.3
+      sirv: 3.0.2
+      tinyrainbow: 3.2.1
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+
+  '@vitest/utils@5.1.2':
+    dependencies:
+      '@vitest/pretty-format': 5.1.2
+      convert-source-map: 2.0.0
+      tinyrainbow: 3.2.1
 
   '@volar/kit@2.4.36(typescript@6.0.3)':
     dependencies:
@@ -4703,7 +4842,7 @@ snapshots:
 
   bail@2.0.2: {}
 
-  better-auth@1.7.32(@sveltejs/kit@3.7.1(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(svelte@5.64.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10))(svelte@5.64.0)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))):
+  better-auth@1.7.32(@sveltejs/kit@3.7.1(@sveltejs/vite-plugin-svelte@7.4.0(svelte@5.64.0)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(svelte@5.64.0)(typescript@6.0.3)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10))(svelte@5.64.0)(vitest@5.1.2):
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10))
@@ -4727,7 +4866,7 @@ snapshots:
       drizzle-kit: 0.31.11
       drizzle-orm: 0.45.4(@cloudflare/workers-types@5.20261217.1)(kysely@0.29.10)
       svelte: 5.64.0
-      vitest: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -4789,6 +4928,8 @@ snapshots:
   commander@11.1.0: {}
 
   common-ancestor-path@2.0.0: {}
+
+  convert-source-map@2.0.0: {}
 
   cookie-es@1.2.3: {}
 
@@ -5005,6 +5146,10 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.4: {}
+
+  flatted@3.6.1: {}
 
   flattie@1.1.1: {}
 
@@ -5292,6 +5437,14 @@ snapshots:
   picomatch@2.3.2: {}
 
   picomatch@4.0.7: {}
+
+  playwright-core@1.65.1: {}
+
+  playwright@1.65.1:
+    dependencies:
+      playwright-core: 1.65.1
+
+  pngjs@7.0.0: {}
 
   postcss@8.5.35:
     dependencies:
@@ -5592,6 +5745,8 @@ snapshots:
 
   tinyps@0.5.2: {}
 
+  tinyrainbow@3.2.1: {}
+
   totalist@3.0.1: {}
 
   trim-lines@3.0.1: {}
@@ -5713,7 +5868,13 @@ snapshots:
     optionalDependencies:
       vite: 8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)
 
-  vitest@5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)):
+  vitest-browser-svelte@3.1.0(svelte@5.64.0)(vitest@5.1.2):
+    dependencies:
+      '@testing-library/svelte-core': 1.1.3(svelte@5.64.0)
+      svelte: 5.64.0
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
+
+  vitest@5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))
@@ -5731,6 +5892,8 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 24.19.5
+      '@vitest/browser-playwright': 5.1.2(playwright@1.65.1)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/ui': 5.1.2(vitest@5.1.2)
     transitivePeerDependencies:
       - msw
 

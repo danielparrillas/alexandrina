@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "astro dev --port 4321",
     "build": "astro build",
-    "typecheck": "pnpm --filter @repo/api run client:types && astro check"
+    "typecheck": "pnpm --filter @repo/api run client:types && astro check",
+    "test": "vitest run"
   },
   "dependencies": {
     "@repo/shared": "workspace:*",
@@ -16,6 +17,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@repo/api": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "5.1.2"
   }
 }

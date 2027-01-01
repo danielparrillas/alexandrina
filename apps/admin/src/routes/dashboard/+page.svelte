@@ -3,6 +3,7 @@
   import { isLocale } from '@repo/shared/locales';
   import type { InferResponseType } from 'hono/client';
   import { api, unwrap } from '#lib/api.ts';
+  import PublishBar from '#lib/components/PublishBar.svelte';
   import { errorText } from '#lib/errors.ts';
   import { formatDate, i18n, localeName } from '#lib/i18n.svelte.ts';
   import { postTitle } from '#lib/posts.ts';
@@ -24,7 +25,10 @@
   const status = $derived(site.status);
 </script>
 
-<h1>{i18n.t.dashboard.welcome(session.user?.name ?? '')}</h1>
+<div class="row top">
+  <h1 class="grow">{i18n.t.dashboard.welcome(session.user?.name ?? '')}</h1>
+  <PublishBar />
+</div>
 
 {#if status}
   <section class="card">
@@ -74,6 +78,12 @@
 </section>
 
 <style>
+  .top {
+    margin-bottom: 1rem;
+  }
+  .top h1 {
+    margin: 0;
+  }
   h3 {
     font-size: 0.95rem;
     margin: 0.5rem 0 0.25rem;

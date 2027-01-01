@@ -28,9 +28,15 @@ export function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** Color del texto sobre un fondo: blanco u oscuro, el que contraste más. */
+/**
+ * Color del texto sobre un fondo: blanco u oscuro, el que contraste más. Con fondos
+ * intermedios (un gris medio) ninguno llega a 4.5:1; entonces se usa negro puro, y
+ * entre blanco y negro puro siempre hay uno que llega.
+ */
 export function textOn(background: string): string {
-  return contrast(background, LIGHT_TEXT) >= contrast(background, DARK_TEXT) ? LIGHT_TEXT : DARK_TEXT;
+  const best = contrast(background, LIGHT_TEXT) >= contrast(background, DARK_TEXT) ? LIGHT_TEXT : DARK_TEXT;
+  if (contrast(background, best) >= MIN_CONTRAST) return best;
+  return contrast(background, LIGHT_TEXT) >= contrast(background, '#000000') ? LIGHT_TEXT : '#000000';
 }
 
 /**

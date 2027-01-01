@@ -64,6 +64,11 @@
   let copySource = $state<Locale | null>(null);
   let deleteTarget = $state<'post' | 'translation' | null>(null);
   let leaveTo = $state<URL | null>(null);
+  // Cada diálogo tiene su propio `open`; el dato se conserva al cerrar para que el
+  // texto no desaparezca durante la animación.
+  let copyOpen = $state(false);
+  let deleteOpen = $state(false);
+  let leaveOpen = $state(false);
   let leaving = false;
 
   function emptyDraft(): Draft {
@@ -181,7 +186,7 @@
   function copyFrom() {
     const source = copySource ? drafts[copySource] : undefined;
     if (source) update({ title: source.title, excerpt: source.excerpt, content: source.content, coverAlt: source.coverAlt });
-    copySource = null;
+    copyOpen = false;
   }
 
   function translationBody(d: Draft) {
@@ -249,6 +254,7 @@
   }
 
   async function confirmDelete() {
+    deleteOpen = false;
     if (!postId || !deleteTarget) return;
     try {
       if (deleteTarget === 'post') {
@@ -272,13 +278,13 @@
     } catch (e) {
       error = errorText(e);
     }
-    deleteTarget = null;
   }
 
   beforeNavigate((navigation) => {
     if (!dirty || leaving || !navigation.to || navigation.type === 'leave') return;
     navigation.cancel();
     leaveTo = navigation.to.url;
+    leaveOpen = true;
   });
 
   const existingCount = $derived(Object.values(drafts).filter((d) => d?.exists).length);
@@ -298,7 +304,7 @@
 <div class="row head">
   <h1 class="grow">{postId ? i18n.t.posts.editTitle : i18n.t.posts.new}</h1>
   {#if postId && session.isAdmin}
-    <button type="button" class="btn danger" onclick={() => (deleteTarget = 'post')}>{i18n.t.posts.deletePost}</button>
+    <button type="button" class="btn danger" onclick={() => ((deleteTarget = 'post'), (deleteOpen = true))}>{i18n.t.posts.deletePost}</button>
   {/if}
   <button type="button" class="btn primary" disabled={busy || !dirty || !sectionId} onclick={save}>
     {busy ? i18n.t.app.saving : i18n.t.app.save}
@@ -344,6 +350,7 @@
           onchange={(event) => {
             const value = event.currentTarget.value;
             copySource = copySources.find((l) => l === value) ?? null;
+            if (copySource) copyOpen = true;
             event.currentTarget.value = '';
           }}
         >
@@ -442,7 +449,7 @@
     </div>
 
     {#if postId && session.isAdmin && draft.exists}
-      <button type="button" class="btn danger small" onclick={() => (deleteTarget = 'translation')}>
+      <button type="button" class="btn danger small" onclick={() => ((deleteTarget = 'translation'), (deleteOpen = true))}>
         {i18n.t.posts.deleteTranslation}
       </button>
     {/if}
@@ -468,15 +475,15 @@
   {/snippet}
 </Dialog>
 
-<Dialog open={copySource !== null} title={i18n.t.posts.copyFrom}>
+<Dialog bind:open={copyOpen} title={i18n.t.posts.copyFrom}>
   <p>{copySource ? i18n.t.posts.copyConfirm(localeName(copySource)) : ''}</p>
   {#snippet actions()}
-    <button type="button" class="btn" onclick={() => (copySource = null)}>{i18n.t.app.cancel}</button>
+    <button type="button" class="btn" onclick={() => (copyOpen = false)}>{i18n.t.app.cancel}</button>
     <button type="button" class="btn primary" onclick={copyFrom}>{i18n.t.app.confirm}</button>
   {/snippet}
 </Dialog>
 
-<Dialog open={deleteTarget !== null} title={i18n.t.app.delete}>
+<Dialog bind:open={deleteOpen} title={i18n.t.app.delete}>
   {#if deleteTarget === 'post'}
     <p>{i18n.t.posts.deletePostConfirm}</p>
     {#if anyPublished}<div class="alert warning">{i18n.t.publish.stillVisible}</div>{/if}
@@ -486,21 +493,21 @@
     {#if draft.status === 'PUBLISHED'}<div class="alert warning">{i18n.t.publish.stillVisible}</div>{/if}
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn" onclick={() => (deleteTarget = null)}>{i18n.t.app.cancel}</button>
+    <button type="button" class="btn" onclick={() => (deleteOpen = false)}>{i18n.t.app.cancel}</button>
     <button type="button" class="btn primary" onclick={confirmDelete}>{i18n.t.app.delete}</button>
   {/snippet}
 </Dialog>
 
-<Dialog open={leaveTo !== null} title={i18n.t.app.confirm}>
+<Dialog bind:open={leaveOpen} title={i18n.t.app.confirm}>
   <p>{i18n.t.app.unsavedChanges}</p>
   {#snippet actions()}
-    <button type="button" class="btn" onclick={() => (leaveTo = null)}>{i18n.t.app.cancel}</button>
+    <button type="button" class="btn" onclick={() => (leaveOpen = false)}>{i18n.t.app.cancel}</button>
     <button
       type="button"
       class="btn primary"
       onclick={() => {
         const target = leaveTo;
-        leaveTo = null;
+        leaveOpen = false;
         leaving = true;
         if (target) goto(target);
       }}>{i18n.t.app.confirm}</button

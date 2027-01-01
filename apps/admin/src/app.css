@@ -1,23 +1,49 @@
 :root {
+  /* Cada color tiene su valor claro y oscuro; `color-scheme` elige cuál. Sin
+     preferencia guardada se sigue el tema del sistema. */
+  color-scheme: light dark;
   --primary: #2563eb;
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --danger: #dc2626;
-  --danger-bg: #fef2f2;
-  --warning: #a16207;
-  --warning-bg: #fefce8;
-  --success: #15803d;
-  --success-bg: #f0fdf4;
+  /* El color principal como texto: en el tema oscuro se aclara lo necesario para
+     que se lea sobre fondo oscuro, sea cual sea el color que elija el sitio. */
+  --primary-text: light-dark(var(--primary), oklch(from var(--primary) max(l, 0.8) c h));
+  /* Fondo suave del color principal, para el elemento activo del menú. */
+  --primary-soft: light-dark(
+    color-mix(in oklab, var(--primary) 10%, transparent),
+    color-mix(in oklab, var(--primary) 24%, transparent)
+  );
+  --bg: light-dark(#f8fafc, #0b1120);
+  --surface: light-dark(#ffffff, #111827);
+  --hover: light-dark(#f1f5f9, #1f2937);
+  --text: light-dark(#0f172a, #e5e7eb);
+  --muted: light-dark(#64748b, #94a3b8);
+  --border: light-dark(#e2e8f0, #263244);
+  --danger: light-dark(#dc2626, #f87171);
+  --danger-bg: light-dark(#fef2f2, #2a1215);
+  --danger-border: light-dark(#fecaca, #7f1d1d);
+  --warning: light-dark(#a16207, #facc15);
+  --warning-bg: light-dark(#fefce8, #262010);
+  --warning-border: light-dark(#fde68a, #713f12);
+  --success: light-dark(#15803d, #4ade80);
+  --success-bg: light-dark(#f0fdf4, #0f2417);
+  --success-border: light-dark(#bbf7d0, #14532d);
+  --info: light-dark(#1e40af, #93c5fd);
+  --info-bg: light-dark(#eff6ff, #0f1d33);
+  --info-border: light-dark(#bfdbfe, #1e3a8a);
+  --shadow: 0 8px 24px light-dark(rgb(15 23 42 / 0.12), rgb(0 0 0 / 0.5));
   --radius: 8px;
-  color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -26,6 +52,12 @@
 
 body {
   margin: 0;
+}
+
+/* Con un diálogo o panel lateral abierto, la página de fondo no se desplaza:
+   así solo queda la barra de desplazamiento del diálogo. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 h1 {
@@ -39,7 +71,7 @@ h2 {
 }
 
 a {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 button,
@@ -129,6 +161,22 @@ label {
   font-size: 0.85rem;
 }
 
+.btn.icon-only {
+  padding: 0.4rem;
+  color: var(--muted);
+}
+
+.btn.icon-only:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.btn.icon-only.danger:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -164,25 +212,25 @@ label {
 .alert.error {
   background: var(--danger-bg);
   color: var(--danger);
-  border-color: #fecaca;
+  border-color: var(--danger-border);
 }
 
 .alert.warning {
   background: var(--warning-bg);
   color: var(--warning);
-  border-color: #fde68a;
+  border-color: var(--warning-border);
 }
 
 .alert.success {
   background: var(--success-bg);
   color: var(--success);
-  border-color: #bbf7d0;
+  border-color: var(--success-border);
 }
 
 .alert.info {
-  background: #eff6ff;
-  color: #1e40af;
-  border-color: #bfdbfe;
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
 }
 
 table {
@@ -220,20 +268,20 @@ th {
 .badge.success {
   background: var(--success-bg);
   color: var(--success);
-  border-color: #bbf7d0;
+  border-color: var(--success-border);
 }
 
 .badge.DRAFT,
 .badge.warning {
   background: var(--warning-bg);
   color: var(--warning);
-  border-color: #fde68a;
+  border-color: var(--warning-border);
 }
 
 .badge.danger {
   background: var(--danger-bg);
   color: var(--danger);
-  border-color: #fecaca;
+  border-color: var(--danger-border);
 }
 
 .muted {

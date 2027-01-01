@@ -17,6 +17,7 @@
   let invalid = $state<Set<string>>(new Set());
   let busy = $state(false);
   let toDeactivate = $state<User | null>(null);
+  let confirmOpen = $state(false);
 
   async function load() {
     try {
@@ -122,7 +123,10 @@
           </td>
           <td class="actions">
             {#if user.isActive}
-              <button type="button" class="btn small danger" onclick={() => (toDeactivate = user)}>{i18n.t.users.deactivate}</button>
+              <button type="button" class="btn small danger" onclick={() => {
+                  toDeactivate = user;
+                  confirmOpen = true;
+                }}>{i18n.t.users.deactivate}</button>
             {:else}
               <button type="button" class="btn small" onclick={() => patch(user, { isActive: true })}>{i18n.t.users.activate}</button>
             {/if}
@@ -133,16 +137,16 @@
   </table>
 {/if}
 
-<Dialog open={toDeactivate !== null} title={i18n.t.users.deactivate}>
+<Dialog bind:open={confirmOpen} title={i18n.t.users.deactivate}>
   <p>{toDeactivate ? i18n.t.users.deactivateConfirm(toDeactivate.name) : ''}</p>
   {#snippet actions()}
-    <button type="button" class="btn" onclick={() => (toDeactivate = null)}>{i18n.t.app.cancel}</button>
+    <button type="button" class="btn" onclick={() => (confirmOpen = false)}>{i18n.t.app.cancel}</button>
     <button
       type="button"
       class="btn primary"
       onclick={async () => {
         const user = toDeactivate;
-        toDeactivate = null;
+        confirmOpen = false;
         if (user) await patch(user, { isActive: false });
       }}>{i18n.t.users.deactivate}</button
     >

@@ -269,7 +269,7 @@ Todos se ejecutan desde la raíz:
 | `build`, `typecheck`, `test` | Compila (el sitio necesita la API en marcha), revisa tipos o prueba todo |
 | `api:dev`, `web:dev`, `admin:dev` | Levanta solo esa app; `web` y `admin` necesitan la API |
 | `api:build`, `web:build`, `admin:build` | Compila solo esa app; `web:build` necesita la API |
-| `api:test` | Prueba solo la API |
+| `api:test`, `web:test`, `admin:test` | Prueba solo esa app |
 | `db:generate` | Genera el SQL de migración a partir de `packages/shared/src/db/schema.ts` |
 | `db:migrate`, `db:seed` | Migra o carga los datos iniciales en local |
 | `db:import <archivo>` | Carga la configuración y las secciones de un cliente en local |
@@ -283,7 +283,12 @@ Todos se ejecutan desde la raíz:
 
 No existen `prod:web:deploy` ni `prod:admin:deploy`: Pages despliega el panel con cada commit y el sitio con **Publicar sitio**. No existe `prod:db:reset`.
 
-Las pruebas (`pnpm test`) corren la API en el entorno local de Workers, con las respuestas de Google y de la API de Cloudflare simuladas.
+`pnpm test` corre todas las pruebas (`api:test`, `web:test` y `admin:test` corren las de una app):
+
+- **API:** en el entorno local de Workers, con las respuestas de Google y de la API de Cloudflare simuladas.
+- **Sitio:** compila el sitio completo contra una API simulada y revisa los archivos generados.
+- **Panel:** la lógica en Node y los componentes en Chromium real. La primera vez hace falta el navegador: `pnpm --filter @repo/admin exec playwright install chromium`.
+- **`packages/shared`:** el Markdown y la configuración del sitio.
 
 ## 7. Agregar un idioma
 

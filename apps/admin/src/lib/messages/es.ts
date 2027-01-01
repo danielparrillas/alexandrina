@@ -1,5 +1,7 @@
 export const es = {
   app: {
+    /** Título del panel en la pestaña y el menú: nombre corto del sitio + Admin. */
+    documentTitle: (site: string) => (site ? `${site} Admin` : 'Admin'),
     title: 'Panel',
     loading: 'Cargando…',
     save: 'Guardar',
@@ -30,12 +32,24 @@ export const es = {
     settings: 'Configuración',
     signOut: 'Salir',
     menu: 'Menú',
+    preferences: 'Preferencias',
+    breadcrumb: 'Ruta de navegación',
+    userMenu: 'Menú de usuario',
+    collapse: 'Contraer menú',
+    expand: 'Expandir menú',
   },
   login: {
     title: 'Acceso al panel',
     signInWithGoogle: 'Entrar con Google',
     noAccess: 'Tu cuenta no tiene acceso. Pide a un administrador que la agregue.',
     failed: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+  },
+  preferences: {
+    title: 'Preferencias',
+    intro: 'Se guardan en este navegador y solo cambian tu vista del panel.',
+    language: 'Idioma',
+    theme: 'Tema',
+    themes: { system: 'Según el sistema', light: 'Claro', dark: 'Oscuro' },
   },
   language: {
     label: 'Idioma del panel',
@@ -151,9 +165,16 @@ export const es = {
   sections: {
     title: 'Secciones',
     new: 'Nueva sección',
+    edit: 'Editar sección',
+    notFound: 'La sección no existe o fue eliminada.',
+    backToList: 'Volver a las secciones',
     key: 'Clave',
     keyHint: 'Identifica la sección al importar. Minúsculas y guiones; no cambia después.',
     icon: 'Icono',
+    chooseIcon: 'Elegir icono',
+    changeIcon: 'Cambiar',
+    searchIcon: 'Buscar icono',
+    noIcons: 'Ningún icono coincide con la búsqueda.',
     order: 'Orden',
     name: 'Nombre',
     description: 'Descripción',

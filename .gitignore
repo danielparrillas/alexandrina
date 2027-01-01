@@ -5,6 +5,8 @@ build/
 .astro/
 .cloudflare/
 .wrangler/
+.vitest/
+__screenshots__/
 
 # Variables y datos de cada instalación
 .dev.vars

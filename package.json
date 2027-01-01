@@ -19,6 +19,8 @@
     "web:build": "pnpm --filter @repo/web run build",
     "admin:build": "pnpm --filter @repo/admin run build",
     "api:test": "pnpm --filter @repo/api run test",
+    "web:test": "pnpm --filter @repo/web run test",
+    "admin:test": "pnpm --filter @repo/admin run test",
     "db:generate": "pnpm --filter @repo/shared run db:generate",
     "db:migrate": "node scripts/db.ts migrate",
     "db:seed": "node scripts/db.ts seed",

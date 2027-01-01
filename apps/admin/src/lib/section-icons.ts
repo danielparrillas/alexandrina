@@ -62,6 +62,107 @@ import LibraryIcon from '@lucide/svelte/icons/library';
 import HandshakeIcon from '@lucide/svelte/icons/handshake';
 import HeartIcon from '@lucide/svelte/icons/heart';
 import RocketIcon from '@lucide/svelte/icons/rocket';
+import AnchorIcon from '@lucide/svelte/icons/anchor';
+import AppleIcon from '@lucide/svelte/icons/apple';
+import AwardIcon from '@lucide/svelte/icons/award';
+import BanknoteIcon from '@lucide/svelte/icons/banknote';
+import BatteryIcon from '@lucide/svelte/icons/battery';
+import BellIcon from '@lucide/svelte/icons/bell';
+import BirdIcon from '@lucide/svelte/icons/bird';
+import BoneIcon from '@lucide/svelte/icons/bone';
+import BookIcon from '@lucide/svelte/icons/book';
+import BookmarkIcon from '@lucide/svelte/icons/bookmark';
+import BotIcon from '@lucide/svelte/icons/bot';
+import BrainIcon from '@lucide/svelte/icons/brain';
+import BugIcon from '@lucide/svelte/icons/bug';
+import BuildingIcon from '@lucide/svelte/icons/building';
+import BusIcon from '@lucide/svelte/icons/bus';
+import CakeIcon from '@lucide/svelte/icons/cake';
+import CalculatorIcon from '@lucide/svelte/icons/calculator';
+import CarIcon from '@lucide/svelte/icons/car';
+import CatIcon from '@lucide/svelte/icons/cat';
+import ChurchIcon from '@lucide/svelte/icons/church';
+import ClapperboardIcon from '@lucide/svelte/icons/clapperboard';
+import CloudIcon from '@lucide/svelte/icons/cloud';
+import CloudRainIcon from '@lucide/svelte/icons/cloud-rain';
+import CoffeeIcon from '@lucide/svelte/icons/coffee';
+import CompassIcon from '@lucide/svelte/icons/compass';
+import ConstructionIcon from '@lucide/svelte/icons/construction';
+import Dice5Icon from '@lucide/svelte/icons/dice-5';
+import DogIcon from '@lucide/svelte/icons/dog';
+import DramaIcon from '@lucide/svelte/icons/drama';
+import EarthIcon from '@lucide/svelte/icons/earth';
+import EggIcon from '@lucide/svelte/icons/egg';
+import FeatherIcon from '@lucide/svelte/icons/feather';
+import FlagIcon from '@lucide/svelte/icons/flag';
+import FlowerIcon from '@lucide/svelte/icons/flower';
+import FuelIcon from '@lucide/svelte/icons/fuel';
+import Gamepad2Icon from '@lucide/svelte/icons/gamepad-2';
+import GiftIcon from '@lucide/svelte/icons/gift';
+import GlassesIcon from '@lucide/svelte/icons/glasses';
+import GuitarIcon from '@lucide/svelte/icons/guitar';
+import HammerIcon from '@lucide/svelte/icons/hammer';
+import HandHeartIcon from '@lucide/svelte/icons/hand-heart';
+import HardHatIcon from '@lucide/svelte/icons/hard-hat';
+import HeartHandshakeIcon from '@lucide/svelte/icons/heart-handshake';
+import HospitalIcon from '@lucide/svelte/icons/hospital';
+import HotelIcon from '@lucide/svelte/icons/hotel';
+import ImageIcon from '@lucide/svelte/icons/image';
+import KeyIcon from '@lucide/svelte/icons/key';
+import LanguagesIcon from '@lucide/svelte/icons/languages';
+import LaptopIcon from '@lucide/svelte/icons/laptop';
+import LayersIcon from '@lucide/svelte/icons/layers';
+import LeafyGreenIcon from '@lucide/svelte/icons/leafy-green';
+import LockIcon from '@lucide/svelte/icons/lock';
+import MailIcon from '@lucide/svelte/icons/mail';
+import MapIcon from '@lucide/svelte/icons/map';
+import MedalIcon from '@lucide/svelte/icons/medal';
+import MessageCircleIcon from '@lucide/svelte/icons/message-circle';
+import MoonIcon from '@lucide/svelte/icons/moon';
+import MountainSnowIcon from '@lucide/svelte/icons/mountain-snow';
+import NotebookPenIcon from '@lucide/svelte/icons/notebook-pen';
+import OrbitIcon from '@lucide/svelte/icons/orbit';
+import PackageIcon from '@lucide/svelte/icons/package';
+import PaintbrushIcon from '@lucide/svelte/icons/paintbrush';
+import PartyPopperIcon from '@lucide/svelte/icons/party-popper';
+import PenToolIcon from '@lucide/svelte/icons/pen-tool';
+import PencilIcon from '@lucide/svelte/icons/pencil';
+import PhoneIcon from '@lucide/svelte/icons/phone';
+import PiggyBankIcon from '@lucide/svelte/icons/piggy-bank';
+import PizzaIcon from '@lucide/svelte/icons/pizza';
+import PlugIcon from '@lucide/svelte/icons/plug';
+import PuzzleIcon from '@lucide/svelte/icons/puzzle';
+import RadioIcon from '@lucide/svelte/icons/radio';
+import SatelliteIcon from '@lucide/svelte/icons/satellite';
+import SchoolIcon from '@lucide/svelte/icons/school';
+import ScissorsIcon from '@lucide/svelte/icons/scissors';
+import ShieldIcon from '@lucide/svelte/icons/shield';
+import ShipIcon from '@lucide/svelte/icons/ship';
+import ShirtIcon from '@lucide/svelte/icons/shirt';
+import ShoppingBagIcon from '@lucide/svelte/icons/shopping-bag';
+import SnowflakeIcon from '@lucide/svelte/icons/snowflake';
+import SofaIcon from '@lucide/svelte/icons/sofa';
+import SparklesIcon from '@lucide/svelte/icons/sparkles';
+import StarIcon from '@lucide/svelte/icons/star';
+import SyringeIcon from '@lucide/svelte/icons/syringe';
+import TagIcon from '@lucide/svelte/icons/tag';
+import TargetIcon from '@lucide/svelte/icons/target';
+import TelescopeIcon from '@lucide/svelte/icons/telescope';
+import TentIcon from '@lucide/svelte/icons/tent';
+import TestTubeIcon from '@lucide/svelte/icons/test-tube';
+import ThermometerIcon from '@lucide/svelte/icons/thermometer';
+import TicketIcon from '@lucide/svelte/icons/ticket';
+import TractorIcon from '@lucide/svelte/icons/tractor';
+import TrainFrontIcon from '@lucide/svelte/icons/train-front';
+import TreesIcon from '@lucide/svelte/icons/trees';
+import TvIcon from '@lucide/svelte/icons/tv';
+import UmbrellaIcon from '@lucide/svelte/icons/umbrella';
+import VoteIcon from '@lucide/svelte/icons/vote';
+import WavesIcon from '@lucide/svelte/icons/waves-horizontal';
+import WheatIcon from '@lucide/svelte/icons/wheat';
+import WindIcon from '@lucide/svelte/icons/wind';
+import WineIcon from '@lucide/svelte/icons/wine';
+import ZapIcon from '@lucide/svelte/icons/zap';
 
 /**
  * Componentes de los iconos de sección. Se importan uno a uno para no incluir
@@ -131,4 +232,105 @@ export const SECTION_ICON_COMPONENTS: Record<SectionIcon, Component> = {
   'handshake': HandshakeIcon,
   'heart': HeartIcon,
   'rocket': RocketIcon,
+  'anchor': AnchorIcon,
+  'apple': AppleIcon,
+  'award': AwardIcon,
+  'banknote': BanknoteIcon,
+  'battery': BatteryIcon,
+  'bell': BellIcon,
+  'bird': BirdIcon,
+  'bone': BoneIcon,
+  'book': BookIcon,
+  'bookmark': BookmarkIcon,
+  'bot': BotIcon,
+  'brain': BrainIcon,
+  'bug': BugIcon,
+  'building': BuildingIcon,
+  'bus': BusIcon,
+  'cake': CakeIcon,
+  'calculator': CalculatorIcon,
+  'car': CarIcon,
+  'cat': CatIcon,
+  'church': ChurchIcon,
+  'clapperboard': ClapperboardIcon,
+  'cloud': CloudIcon,
+  'cloud-rain': CloudRainIcon,
+  'coffee': CoffeeIcon,
+  'compass': CompassIcon,
+  'construction': ConstructionIcon,
+  'dice-5': Dice5Icon,
+  'dog': DogIcon,
+  'drama': DramaIcon,
+  'earth': EarthIcon,
+  'egg': EggIcon,
+  'feather': FeatherIcon,
+  'flag': FlagIcon,
+  'flower': FlowerIcon,
+  'fuel': FuelIcon,
+  'gamepad-2': Gamepad2Icon,
+  'gift': GiftIcon,
+  'glasses': GlassesIcon,
+  'guitar': GuitarIcon,
+  'hammer': HammerIcon,
+  'hand-heart': HandHeartIcon,
+  'hard-hat': HardHatIcon,
+  'heart-handshake': HeartHandshakeIcon,
+  'hospital': HospitalIcon,
+  'hotel': HotelIcon,
+  'image': ImageIcon,
+  'key': KeyIcon,
+  'languages': LanguagesIcon,
+  'laptop': LaptopIcon,
+  'layers': LayersIcon,
+  'leafy-green': LeafyGreenIcon,
+  'lock': LockIcon,
+  'mail': MailIcon,
+  'map': MapIcon,
+  'medal': MedalIcon,
+  'message-circle': MessageCircleIcon,
+  'moon': MoonIcon,
+  'mountain-snow': MountainSnowIcon,
+  'notebook-pen': NotebookPenIcon,
+  'orbit': OrbitIcon,
+  'package': PackageIcon,
+  'paintbrush': PaintbrushIcon,
+  'party-popper': PartyPopperIcon,
+  'pen-tool': PenToolIcon,
+  'pencil': PencilIcon,
+  'phone': PhoneIcon,
+  'piggy-bank': PiggyBankIcon,
+  'pizza': PizzaIcon,
+  'plug': PlugIcon,
+  'puzzle': PuzzleIcon,
+  'radio': RadioIcon,
+  'satellite': SatelliteIcon,
+  'school': SchoolIcon,
+  'scissors': ScissorsIcon,
+  'shield': ShieldIcon,
+  'ship': ShipIcon,
+  'shirt': ShirtIcon,
+  'shopping-bag': ShoppingBagIcon,
+  'snowflake': SnowflakeIcon,
+  'sofa': SofaIcon,
+  'sparkles': SparklesIcon,
+  'star': StarIcon,
+  'syringe': SyringeIcon,
+  'tag': TagIcon,
+  'target': TargetIcon,
+  'telescope': TelescopeIcon,
+  'tent': TentIcon,
+  'test-tube': TestTubeIcon,
+  'thermometer': ThermometerIcon,
+  'ticket': TicketIcon,
+  'tractor': TractorIcon,
+  'train-front': TrainFrontIcon,
+  'trees': TreesIcon,
+  'tv': TvIcon,
+  'umbrella': UmbrellaIcon,
+  'vote': VoteIcon,
+  'waves': WavesIcon,
+  'wheat': WheatIcon,
+  'wind': WindIcon,
+  'wine': WineIcon,
+  'zap': ZapIcon,
 };

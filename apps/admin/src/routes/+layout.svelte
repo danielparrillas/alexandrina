@@ -3,17 +3,22 @@
   import FileText from '@lucide/svelte/icons/file-text';
   import FolderTree from '@lucide/svelte/icons/folder-tree';
   import House from '@lucide/svelte/icons/house';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Images from '@lucide/svelte/icons/images';
   import LogOut from '@lucide/svelte/icons/log-out';
+  import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
+  import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
   import Settings from '@lucide/svelte/icons/settings';
+  import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import Users from '@lucide/svelte/icons/users';
   import { LOCALE_CODES } from '@repo/shared/locales';
   import type { Component, Snippet } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { mediaUrl, setUnauthorizedHandler } from '#lib/api.ts';
-  import PublishBar from '#lib/components/PublishBar.svelte';
   import { i18n, localeName } from '#lib/i18n.svelte.ts';
+  import { preferences } from '#lib/preferences.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
   import { site } from '#lib/site.svelte.ts';
 
@@ -57,7 +62,58 @@
     if (primary) document.documentElement.style.setProperty('--primary', primary);
   });
 
+  const collapsed = $derived(preferences.sidebarCollapsed);
+
+  // Ruta de navegación: Inicio › sección › página. Sale de la ruta de SvelteKit,
+  // así que una página nueva solo necesita su entrada aquí o en `nav`.
+  type Crumb = { href: string; label: string };
+  const breadcrumbs = $derived.by((): Crumb[] => {
+    const home: Crumb = { href: '/dashboard', label: i18n.t.nav.dashboard };
+    const route = page.route.id ?? '';
+    if (route === '/dashboard') return [home];
+    const posts: Crumb = { href: '/posts', label: i18n.t.nav.posts };
+    if (route === '/posts/new') return [home, posts, { href: page.url.pathname, label: i18n.t.posts.new }];
+    if (route === '/posts/[id]') return [home, posts, { href: page.url.pathname, label: i18n.t.posts.editTitle }];
+    const sections: Crumb = { href: '/sections', label: i18n.t.nav.sections };
+    if (route === '/sections/new') return [home, sections, { href: page.url.pathname, label: i18n.t.sections.new }];
+    if (route === '/sections/[id]') return [home, sections, { href: page.url.pathname, label: i18n.t.sections.edit }];
+    if (route === '/preferences') return [home, { href: route, label: i18n.t.nav.preferences }];
+    const item = nav.find((entry) => entry.href === route);
+    return item ? [home, { href: item.href, label: item.label() }] : [home];
+  });
+
+  let userMenuOpen = $state(false);
+  let userMenu: HTMLDivElement | undefined = $state();
+  let avatarFailed = $state(false);
+
+  const initials = $derived(
+    (session.user?.name ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join(''),
+  );
+
+  // El menú de usuario se cierra al navegar, al hacer clic fuera o con Escape.
+  $effect(() => {
+    void page.url.pathname;
+    userMenuOpen = false;
+  });
+
+  function onWindowClick(event: MouseEvent) {
+    if (userMenuOpen && userMenu && !userMenu.contains(event.target as Node)) userMenuOpen = false;
+  }
+
+  function onWindowKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && userMenuOpen) {
+      userMenuOpen = false;
+      userMenu?.querySelector<HTMLButtonElement>('.user-button')?.focus();
+    }
+  }
+
   async function signOut() {
+    userMenuOpen = false;
     await session.signOut();
     site.clear();
     goto('/login');
@@ -69,9 +125,11 @@
 </script>
 
 <svelte:head>
-  <title>{site.name ? `${site.name} · ${i18n.t.app.title}` : i18n.t.app.title}</title>
-  {#if site.settings?.favicon}<link rel="icon" href={mediaUrl(site.settings.favicon)} />{/if}
+  <title>{i18n.t.app.documentTitle(site.name)}</title>
+  <link rel="icon" href={site.settings?.favicon ? mediaUrl(site.settings.favicon) : '/favicon.svg'} />
 </svelte:head>
+
+<svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
 
 {#snippet languagePicker()}
   <select
@@ -96,33 +154,94 @@
 {:else if !session.loaded || !session.user}
   <p class="loading muted">{i18n.t.app.loading}</p>
 {:else}
-  <div class="shell">
+  <div class={{ shell: true, collapsed }}>
     <aside>
-      <a class="brand" href="/dashboard">
+      <a class="brand" href="/dashboard" title={collapsed ? i18n.t.app.documentTitle(site.name) : undefined}>
         {#if site.settings?.logo}
           <img src={mediaUrl(site.settings.logo)} alt="" />
+        {:else}
+          <img src="/favicon.svg" alt="" />
         {/if}
-        <span>{site.name || i18n.t.app.title}</span>
+        <span class="label">{i18n.t.app.documentTitle(site.name)}</span>
       </a>
-      <nav aria-label={i18n.t.nav.menu}>
+      <nav class="menu" aria-label={i18n.t.nav.menu}>
         {#each nav.filter((item) => !item.adminOnly || session.isAdmin) as item (item.href)}
-          <a href={item.href} class={{ active: isActive(item.href) }} aria-current={isActive(item.href) ? 'page' : undefined}>
+          <a
+            href={item.href}
+            class={{ active: isActive(item.href) }}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            title={collapsed ? item.label() : undefined}
+          >
             <item.icon size={18} />
-            {item.label()}
+            <span class="label">{item.label()}</span>
           </a>
         {/each}
       </nav>
-      <div class="me">
-        {@render languagePicker()}
-        <div class="user">
-          <strong>{session.user.name}</strong>
-          <span class="muted">{i18n.t.roles[session.user.role]}</span>
-        </div>
-        <button type="button" class="btn small" onclick={signOut}><LogOut size={14} /> {i18n.t.nav.signOut}</button>
-      </div>
+      <button
+        type="button"
+        class="toggle"
+        aria-expanded={!collapsed}
+        title={collapsed ? i18n.t.nav.expand : undefined}
+        onclick={() => (preferences.sidebarCollapsed = !collapsed)}
+      >
+        {#if collapsed}<PanelLeftOpen size={18} />{:else}<PanelLeftClose size={18} />{/if}
+        <span class={collapsed ? 'visually-hidden' : 'label'}>{collapsed ? i18n.t.nav.expand : i18n.t.nav.collapse}</span>
+      </button>
     </aside>
     <div class="main">
-      <header><PublishBar /></header>
+      <header>
+        <nav class="breadcrumb" aria-label={i18n.t.nav.breadcrumb}>
+          <ol>
+            {#each breadcrumbs as crumb, index (crumb.href)}
+              <li>
+                {#if index > 0}<ChevronRight size={14} aria-hidden="true" />{/if}
+                {#if index === breadcrumbs.length - 1}
+                  <span aria-current="page">
+                    {#if index === 0}<House size={15} aria-hidden="true" />{/if}
+                    {crumb.label}
+                  </span>
+                {:else}
+                  <a href={crumb.href}>
+                    {#if index === 0}<House size={15} aria-hidden="true" />{/if}
+                    {crumb.label}
+                  </a>
+                {/if}
+              </li>
+            {/each}
+          </ol>
+        </nav>
+        <div class="user-menu" bind:this={userMenu}>
+          <button
+            type="button"
+            class="user-button"
+            aria-haspopup="menu"
+            aria-expanded={userMenuOpen}
+            aria-label={i18n.t.nav.userMenu}
+            onclick={() => (userMenuOpen = !userMenuOpen)}
+          >
+            <span class="avatar" aria-hidden="true">
+              {#if session.user.image && !avatarFailed}
+                <img src={session.user.image} alt="" referrerpolicy="no-referrer" onerror={() => (avatarFailed = true)} />
+              {:else}
+                {initials}
+              {/if}
+            </span>
+            <span class="user-name">{session.user.name}</span>
+            <ChevronDown size={16} />
+          </button>
+          {#if userMenuOpen}
+            <div class="dropdown" role="menu">
+              <div class="who">
+                <strong>{session.user.name}</strong>
+                <span class="muted">{session.user.email}</span>
+                <span class="muted">{i18n.t.roles[session.user.role]}</span>
+              </div>
+              <a href="/preferences" role="menuitem" onclick={() => (userMenuOpen = false)}><SlidersHorizontal size={16} /> {i18n.t.nav.preferences}</a>
+              <button type="button" role="menuitem" onclick={signOut}><LogOut size={16} /> {i18n.t.nav.signOut}</button>
+            </div>
+          {/if}
+        </div>
+      </header>
       <main>{@render children()}</main>
     </div>
   </div>
@@ -133,17 +252,30 @@
     display: grid;
     grid-template-columns: 230px 1fr;
     min-height: 100vh;
+    transition: grid-template-columns 0.15s ease;
+  }
+  .shell.collapsed {
+    grid-template-columns: 60px 1fr;
   }
   aside {
     background: var(--surface);
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
-    padding: 1rem 0.75rem;
-    gap: 1.25rem;
+    padding: 0 0.6rem 1rem;
+    gap: 0.75rem;
     position: sticky;
     top: 0;
     height: 100vh;
+    overflow: hidden;
+  }
+  .label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .collapsed .label {
+    display: none;
   }
   .brand {
     display: flex;
@@ -152,57 +284,195 @@
     font-weight: 700;
     color: var(--text);
     text-decoration: none;
-    padding: 0 0.5rem;
+    padding: 0 0.35rem;
+    height: 48px;
+    flex-shrink: 0;
   }
   .brand img {
-    max-height: 32px;
+    max-height: 28px;
     max-width: 64px;
     object-fit: contain;
+    flex-shrink: 0;
   }
-  nav {
+  .collapsed .brand img {
+    max-width: 28px;
+  }
+  .menu {
     display: grid;
     gap: 0.15rem;
   }
-  nav a {
+  .menu a,
+  .toggle {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.5rem;
+    padding: 0.55rem 0.6rem;
     border-radius: 6px;
     color: var(--text);
     text-decoration: none;
   }
-  nav a:hover {
-    background: var(--bg);
+  .menu a :global(svg),
+  .toggle :global(svg) {
+    flex-shrink: 0;
   }
-  nav a.active {
-    background: var(--bg);
-    color: var(--primary);
+  .menu a:hover,
+  .toggle:hover {
+    background: var(--hover);
+  }
+  .menu a.active {
+    background: var(--primary-soft);
+    color: var(--primary-text);
     font-weight: 600;
   }
-  .me {
+  .toggle {
     margin-top: auto;
-    display: grid;
-    gap: 0.5rem;
-    padding: 0 0.5rem;
-  }
-  .user {
-    display: grid;
-    font-size: 0.9rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: var(--muted);
+    width: 100%;
+    text-align: left;
   }
   .main {
     min-width: 0;
   }
   header {
     display: flex;
-    justify-content: flex-end;
-    padding: 0.75rem 1.5rem;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    height: 48px;
+    padding: 0 1.5rem;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .breadcrumb {
+    min-width: 0;
+  }
+  .breadcrumb ol {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+  .breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+  }
+  .breadcrumb a,
+  .breadcrumb span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .breadcrumb a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .breadcrumb [aria-current='page'] {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .user-menu {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .user-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.15rem 0.5rem 0.15rem 0.15rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+  }
+  .user-button:hover,
+  .user-button[aria-expanded='true'] {
+    background: var(--hover);
+    border-color: var(--border);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .user-name {
+    font-weight: 500;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 230px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 0.35rem;
+    display: grid;
+  }
+  .who {
+    display: grid;
+    padding: 0.5rem 0.6rem 0.6rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .who span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dropdown a,
+  .dropdown button {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+  }
+  .dropdown a:hover,
+  .dropdown button:hover {
+    background: var(--hover);
   }
   main {
     padding: 1.5rem;
-    max-width: 1100px;
   }
   .loading {
     padding: 2rem;
@@ -222,12 +492,22 @@
     width: auto;
   }
   @media (max-width: 760px) {
-    .shell {
+    .shell,
+    .shell.collapsed {
       grid-template-columns: 1fr;
     }
     aside {
       position: static;
       height: auto;
+    }
+    .collapsed .label {
+      display: inline;
+    }
+    .toggle {
+      display: none;
+    }
+    .user-name {
+      display: none;
     }
   }
 </style>

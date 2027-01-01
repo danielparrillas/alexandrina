@@ -2,6 +2,8 @@ import type { Messages } from './index.ts';
 
 export const en: Messages = {
   app: {
+    /** Título del panel en la pestaña y el menú: nombre corto del sitio + Admin. */
+    documentTitle: (site: string) => (site ? `${site} Admin` : 'Admin'),
     title: 'Admin',
     loading: 'Loading…',
     save: 'Save',
@@ -32,12 +34,24 @@ export const en: Messages = {
     settings: 'Settings',
     signOut: 'Sign out',
     menu: 'Menu',
+    preferences: 'Preferences',
+    breadcrumb: 'Breadcrumb',
+    userMenu: 'User menu',
+    collapse: 'Collapse menu',
+    expand: 'Expand menu',
   },
   login: {
     title: 'Admin access',
     signInWithGoogle: 'Sign in with Google',
     noAccess: "Your account doesn't have access. Ask an administrator to add it.",
     failed: "Couldn't sign in. Please try again.",
+  },
+  preferences: {
+    title: 'Preferences',
+    intro: 'Saved in this browser; they only change how you see the admin.',
+    language: 'Language',
+    theme: 'Theme',
+    themes: { system: 'Match system', light: 'Light', dark: 'Dark' },
   },
   language: {
     label: 'Admin language',
@@ -152,9 +166,16 @@ export const en: Messages = {
   sections: {
     title: 'Sections',
     new: 'New section',
+    edit: 'Edit section',
+    notFound: "This section doesn't exist or was deleted.",
+    backToList: 'Back to sections',
     key: 'Key',
     keyHint: "Identifies the section when importing. Lowercase and hyphens; it doesn't change later.",
     icon: 'Icon',
+    chooseIcon: 'Choose icon',
+    changeIcon: 'Change',
+    searchIcon: 'Search icons',
+    noIcons: 'No icons match your search.',
     order: 'Order',
     name: 'Name',
     description: 'Description',
