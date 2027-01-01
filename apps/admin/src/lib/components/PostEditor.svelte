@@ -1,19 +1,15 @@
 <script lang="ts">
-  import FileText from '@lucide/svelte/icons/file-text';
-  import ImageIcon from '@lucide/svelte/icons/image';
-  import Video from '@lucide/svelte/icons/video';
   import type { Locale } from '@repo/shared/locales';
-  import { renderMarkdown } from '@repo/shared/markdown';
   import type { PostStatus } from '@repo/shared/schemas';
   import type { InferResponseType } from 'hono/client';
   import { beforeNavigate, goto } from '$app/navigation';
   import { api, MEDIA_URL, unwrap } from '#lib/api.ts';
   import { errorText, invalidFields } from '#lib/errors.ts';
-  import { formatBytes, i18n, localeName } from '#lib/i18n.svelte.ts';
-  import { documentLabel, slugify, youtubeId } from '#lib/posts.ts';
+  import { i18n, localeName } from '#lib/i18n.svelte.ts';
+  import { slugify } from '#lib/posts.ts';
   import { session } from '#lib/session.svelte.ts';
   import { localized, site } from '#lib/site.svelte.ts';
-  import type { MediaItem } from '#lib/upload.ts';
+  import ContentEditor from './ContentEditor.svelte';
   import Dialog from './Dialog.svelte';
   import ImageField from './ImageField.svelte';
   import LocaleTabs from './LocaleTabs.svelte';
@@ -49,19 +45,14 @@
   let drafts = $state<Partial<Record<Locale, Draft>>>({});
   let saved = $state('');
   let active = $state<Locale>('es');
-  let preview = $state(false);
   let busy = $state(false);
   let error = $state('');
   let notice = $state('');
   let invalid = $state<Set<string>>(new Set());
 
-  let textarea: HTMLTextAreaElement | undefined = $state();
+  let contentEditor: ContentEditor | undefined = $state();
   let pickImage = $state(false);
   let pickDocument = $state(false);
-  let videoOpen = $state(false);
-  let videoUrl = $state('');
-  let videoTitle = $state('');
-  let videoError = $state('');
   let copySource = $state<Locale | null>(null);
   let deleteTarget = $state<'post' | 'translation' | null>(null);
   let leaveTo = $state<URL | null>(null);
@@ -149,40 +140,6 @@
   function sectionLabel(section: SectionList['items'][number]): string {
     const names = Object.fromEntries(Object.entries(section.translations).map(([l, t]) => [l, t.name]));
     return localized(names, defaultLocale);
-  }
-
-  function insert(text: string) {
-    const el = textarea;
-    const content = draft.content;
-    const start = el?.selectionStart ?? content.length;
-    const end = el?.selectionEnd ?? content.length;
-    const before = content.slice(0, start);
-    // Cada imagen, documento o video queda en su propio párrafo.
-    const spacer = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
-    const after = content.slice(end).replace(/^\n*/, '');
-    update({ content: `${before}${spacer}${text}\n\n${after}` });
-    preview = false;
-    requestAnimationFrame(() => el?.focus());
-  }
-
-  function insertImage(item: MediaItem) {
-    const alt = item.originalName.replace(/\.[^.]+$/, '').replace(/[[\]]/g, '');
-    insert(`![${alt}](media:${item.key})`);
-  }
-
-  function insertDocument(item: MediaItem) {
-    const name = item.originalName.replace(/\.[^.]+$/, '').replace(/[[\]]/g, '');
-    insert(`[${name} (${documentLabel(item.originalName, formatBytes(item.size))})](media:${item.key})`);
-  }
-
-  function insertVideo() {
-    const id = youtubeId(videoUrl);
-    if (!id) {
-      videoError = i18n.t.posts.videoInvalid;
-      return;
-    }
-    insert(`![${videoTitle.trim().replace(/[[\]]/g, '') || i18n.t.posts.videoFallback}](youtube:${id})`);
-    videoOpen = false;
   }
 
   function copyFrom() {
@@ -291,9 +248,6 @@
 
   const existingCount = $derived(Object.values(drafts).filter((d) => d?.exists).length);
   const anyPublished = $derived(Object.values(drafts).some((d) => d?.exists && d.status === 'PUBLISHED'));
-  const previewHtml = $derived(
-    preview ? renderMarkdown(draft.content, { mediaUrl: MEDIA_URL, videoFallbackTitle: i18n.t.posts.videoFallback }) : '',
-  );
   const copySources = $derived(locales.filter((l) => l !== active && drafts[l]?.title.trim()));
 </script>
 
@@ -421,39 +375,18 @@
       </div>
     {/if}
 
-    <div class="field">
-      <div class="row editor-head">
-        <label for="content" class="grow">{i18n.t.posts.fields.content}</label>
-        <button type="button" class="btn small" onclick={() => (pickImage = true)}><ImageIcon size={14} /> {i18n.t.posts.insertImage}</button>
-        <button type="button" class="btn small" onclick={() => (pickDocument = true)}><FileText size={14} /> {i18n.t.posts.insertDocument}</button>
-        <button
-          type="button"
-          class="btn small"
-          onclick={() => {
-            videoUrl = '';
-            videoTitle = '';
-            videoError = '';
-            videoOpen = true;
-          }}><Video size={14} /> {i18n.t.posts.insertVideo}</button
-        >
-        <button type="button" class="btn small" onclick={() => (preview = !preview)}>
-          {preview ? i18n.t.posts.write : i18n.t.posts.preview}
-        </button>
-      </div>
-      {#if preview}
-        <!-- renderMarkdown usa html:false y solo admite media: y youtube: como recursos. -->
-        <div class="preview">{@html previewHtml}</div>
-      {:else}
-        <textarea
-          id="content"
-          rows="18"
-          bind:this={textarea}
-          value={draft.content}
-          aria-invalid={invalid.has('content')}
-          oninput={(event) => update({ content: event.currentTarget.value })}
-        ></textarea>
-      {/if}
-    </div>
+    <!-- Un editor por idioma: el historial de deshacer no pasa de una pestaña a otra. -->
+    {#key active}
+      <ContentEditor
+        bind:this={contentEditor}
+        id="content"
+        value={draft.content}
+        mediaUrl={MEDIA_URL}
+        onpickmedia={(kind) => (kind === 'IMAGE' ? (pickImage = true) : (pickDocument = true))}
+        invalid={invalid.has('content')}
+        onchange={(content) => update({ content })}
+      />
+    {/key}
 
     {#if postId && session.isAdmin && draft.exists}
       <button type="button" class="btn danger small" onclick={() => ((deleteTarget = 'translation'), (deleteOpen = true))}>
@@ -463,24 +396,8 @@
   </section>
 {/if}
 
-<MediaPicker bind:open={pickImage} kind="IMAGE" onpick={insertImage} />
-<MediaPicker bind:open={pickDocument} kind="DOCUMENT" onpick={insertDocument} />
-
-<Dialog bind:open={videoOpen} title={i18n.t.posts.insertVideo}>
-  <div class="field">
-    <label for="video-url">{i18n.t.posts.videoPrompt}</label>
-    <input id="video-url" bind:value={videoUrl} placeholder="https://www.youtube.com/watch?v=…" />
-  </div>
-  <div class="field">
-    <label for="video-title">{i18n.t.posts.videoTitle}</label>
-    <input id="video-title" bind:value={videoTitle} />
-  </div>
-  {#if videoError}<div class="alert error">{videoError}</div>{/if}
-  {#snippet actions()}
-    <button type="button" class="btn" onclick={() => (videoOpen = false)}>{i18n.t.app.cancel}</button>
-    <button type="button" class="btn primary" onclick={insertVideo}>{i18n.t.app.confirm}</button>
-  {/snippet}
-</Dialog>
+<MediaPicker bind:open={pickImage} kind="IMAGE" onpick={(item) => contentEditor?.insertImage(item)} />
+<MediaPicker bind:open={pickDocument} kind="DOCUMENT" onpick={(item) => contentEditor?.insertDocument(item)} />
 
 <Dialog bind:open={copyOpen} title={i18n.t.posts.copyFrom}>
   <p>{copySource ? i18n.t.posts.copyConfirm(localeName(copySource)) : ''}</p>
@@ -544,32 +461,5 @@
   }
   .notice {
     margin-bottom: 0.75rem;
-  }
-  .editor-head {
-    gap: 0.35rem;
-    margin-bottom: 0.35rem;
-  }
-  .editor-head label {
-    margin: 0;
-  }
-  textarea#content {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.9rem;
-  }
-  .preview {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 1rem;
-    min-height: 300px;
-    background: var(--surface);
-  }
-  .preview :global(img),
-  .preview :global(iframe) {
-    max-width: 100%;
-  }
-  .preview :global(iframe) {
-    aspect-ratio: 16 / 9;
-    width: 100%;
-    border: 0;
   }
 </style>

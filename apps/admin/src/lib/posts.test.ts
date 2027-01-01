@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentLabel, postTitle, slugify, youtubeId } from './posts.ts';
+import { documentLabel, linkHref, postTitle, slugify, youtubeId } from './posts.ts';
 
 describe('slugify', () => {
   it('quita acentos, pasa a minúsculas y separa con guiones', () => {
@@ -54,5 +54,30 @@ describe('postTitle', () => {
     expect(postTitle(translations, 'en')).toBe('Hello');
     expect(postTitle({ es: { title: 'Solo español' } }, 'en')).toBe('Solo español');
     expect(postTitle({}, 'es')).toBe('');
+  });
+});
+
+describe('linkHref', () => {
+  it('deja tal cual las direcciones completas, los correos y las rutas del sitio', () => {
+    expect(linkHref(' https://example.com/a?b=1 ')).toBe('https://example.com/a?b=1');
+    expect(linkHref('mailto:hola@example.com')).toBe('mailto:hola@example.com');
+    expect(linkHref('tel:+34600000000')).toBe('tel:+34600000000');
+    expect(linkHref('/noticias/mi-post')).toBe('/noticias/mi-post');
+    expect(linkHref('#contacto')).toBe('#contacto');
+  });
+
+  it('completa los dominios sueltos y los correos', () => {
+    expect(linkHref('example.com')).toBe('https://example.com');
+    expect(linkHref('www.example.com/informe.pdf')).toBe('https://www.example.com/informe.pdf');
+    expect(linkHref('hola@example.com')).toBe('mailto:hola@example.com');
+  });
+
+  it('rechaza lo que no es una dirección', () => {
+    expect(linkHref('')).toBeNull();
+    expect(linkHref('hola mundo')).toBeNull();
+    expect(linkHref('javascript:alert(1)')).toBeNull();
+    expect(linkHref('data:text/html,hola')).toBeNull();
+    expect(linkHref('https://')).toBeNull();
+    expect(linkHref('palabra')).toBeNull();
   });
 });

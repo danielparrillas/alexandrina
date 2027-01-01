@@ -42,3 +42,26 @@ export function documentLabel(name: string, size: string): string {
   const ext = name.split('.').pop()?.toUpperCase() ?? '';
   return `${ext}, ${size}`;
 }
+
+/**
+ * Dirección escrita en el diálogo de enlace → `href`, o `null` si no sirve.
+ * Acepta http(s), correo, teléfono y rutas del propio sitio (`/…`, `#…`); a un
+ * dominio suelto (`example.com/x`) le antepone `https://` y a un correo, `mailto:`.
+ */
+export function linkHref(input: string): string | null {
+  const value = input.trim();
+  if (!value || /\s/.test(value)) return null;
+  if (/^(\/|#)/.test(value)) return value;
+  if (/^(mailto|tel):.+/i.test(value)) return value;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      return new URL(value).hostname ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^[^@/:]+@[^@/:]+\.[a-z]{2,}$/i.test(value)) return `mailto:${value}`;
+  // Sin esquema: tiene que parecer un dominio (algo.tld), no `javascript:…` ni texto suelto.
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(value)) return `https://${value}`;
+  return null;
+}
