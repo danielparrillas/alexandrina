@@ -128,8 +128,6 @@
   }
 </script>
 
-<div class="alert warning">{i18n.t.media.publicWarning}</div>
-
 <div class="toolbar">
   <form class="filters" onsubmit={search}>
     <div class="search">
@@ -150,7 +148,7 @@
     <input type="file" multiple={!onpick} {accept} onchange={upload} class="visually-hidden" />
   </label>
 </div>
-<p class="hint">{i18n.t.media.allowed}</p>
+<p class="hint">{i18n.t.media.allowed} {i18n.t.media.publicWarning}</p>
 
 {#each uploads as item (item)}
   <div class="progress">
