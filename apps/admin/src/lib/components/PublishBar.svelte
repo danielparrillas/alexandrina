@@ -86,12 +86,6 @@
 </script>
 
 <div class="bar">
-  {#if status}
-    <span class="badge {status.hasPendingChanges ? 'warning' : 'success'}">
-      {status.hasPendingChanges ? i18n.t.publish.pending : i18n.t.publish.upToDate}
-    </span>
-  {/if}
-
   {#if tracking}
     <span class="tracking" role="status">
       {#if tracking.unavailable || !tracking.status}

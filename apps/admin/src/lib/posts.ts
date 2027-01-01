@@ -124,3 +124,25 @@ export function apiIssues(paths: Iterable<string>, locale: Locale | null = null)
   }
   return issues;
 }
+
+export type ChangedTranslation = { postId: string; locale: string; title: string; status: 'DRAFT' | 'PUBLISHED' };
+export type ChangedPost = { postId: string; title: string; translations: { locale: string; status: 'DRAFT' | 'PUBLISHED' }[] };
+
+/**
+ * Agrupa por post las traducciones modificadas desde la última publicación,
+ * conservando el orden de llegada (la más reciente primero). El título es el
+ * de la traducción en el idioma del panel si cambió; si no, el de la primera.
+ */
+export function groupChangedPosts(changes: readonly ChangedTranslation[], preferred: Locale): ChangedPost[] {
+  const groups = new Map<string, ChangedPost>();
+  for (const change of changes) {
+    let group = groups.get(change.postId);
+    if (!group) {
+      group = { postId: change.postId, title: change.title, translations: [] };
+      groups.set(change.postId, group);
+    }
+    if (change.locale === preferred) group.title = change.title;
+    group.translations.push({ locale: change.locale, status: change.status });
+  }
+  return [...groups.values()];
+}

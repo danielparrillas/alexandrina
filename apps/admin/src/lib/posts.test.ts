@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apiIssues, type DraftFields, documentLabel, draftIssues, linkHref, postTitle, slugify, youtubeId } from './posts.ts';
+import { apiIssues, type DraftFields, documentLabel, draftIssues, groupChangedPosts, linkHref, postTitle, slugify, youtubeId } from './posts.ts';
 
 describe('slugify', () => {
   it('quita acentos, pasa a minúsculas y separa con guiones', () => {
@@ -134,5 +134,33 @@ describe('apiIssues', () => {
 
   it('un idioma desconocido en la ruta no se toma como idioma', () => {
     expect(apiIssues(['translations.xx.slug'])[0]?.locale).toBeNull();
+  });
+});
+
+describe('groupChangedPosts', () => {
+  it('junta las traducciones de un mismo post y conserva el orden de llegada', () => {
+    const groups = groupChangedPosts(
+      [
+        { postId: 'a', locale: 'en', title: 'Hello', status: 'PUBLISHED' },
+        { postId: 'b', locale: 'es', title: 'Otro', status: 'DRAFT' },
+        { postId: 'a', locale: 'es', title: 'Hola', status: 'PUBLISHED' },
+      ],
+      'es',
+    );
+    expect(groups.map((g) => g.postId)).toEqual(['a', 'b']);
+    expect(groups[0]?.translations).toEqual([
+      { locale: 'en', status: 'PUBLISHED' },
+      { locale: 'es', status: 'PUBLISHED' },
+    ]);
+  });
+
+  it('usa el título en el idioma del panel si esa traducción cambió, si no el de la primera', () => {
+    const changes = [
+      { postId: 'a', locale: 'en', title: 'Hello', status: 'PUBLISHED' as const },
+      { postId: 'a', locale: 'es', title: 'Hola', status: 'PUBLISHED' as const },
+    ];
+    expect(groupChangedPosts(changes, 'es')[0]?.title).toBe('Hola');
+    expect(groupChangedPosts(changes, 'en')[0]?.title).toBe('Hello');
+    expect(groupChangedPosts(changes.slice(0, 1), 'es')[0]?.title).toBe('Hello');
   });
 });

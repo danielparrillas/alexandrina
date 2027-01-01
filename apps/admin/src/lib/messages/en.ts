@@ -21,6 +21,7 @@ export const en: Messages = {
     previous: 'Previous',
     next: 'Next',
     page: (page: number, pages: number) => `Page ${page} of ${pages}`,
+    range: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
     retry: 'Retry',
     noPermission: 'This section is for administrators only.',
     unsavedChanges: 'You have unsaved changes. Leave anyway?',
@@ -104,6 +105,9 @@ export const en: Messages = {
     recentPosts: 'Recent posts',
     newPost: 'New post',
     noPosts: 'No posts yet.',
+    viewAll: 'View all',
+    morePosts: (count: number) => `and ${count} more ${count === 1 ? 'post' : 'posts'}`,
+    upToDateHint: 'Everything marked as published is already on the site.',
   },
   posts: {
     title: 'Posts',

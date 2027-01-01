@@ -110,32 +110,39 @@
   {#if result.items.length === 0}
     <p class="muted">{i18n.t.posts.empty}</p>
   {:else}
-    <table>
-      <thead>
-        <tr>
-          <th>{i18n.t.posts.columns.title}</th>
-          <th>{i18n.t.posts.columns.section}</th>
-          <th>{i18n.t.posts.columns.languages}</th>
-          <th>{i18n.t.posts.columns.updated}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each result.items as post (post.id)}
+    <div class="table">
+      <table>
+        <thead>
           <tr>
-            <td><a href="/posts/{post.id}">{postTitle(post.translations, i18n.locale) || i18n.t.posts.untitled}</a></td>
-            <td>{sectionName(post.sectionId)}</td>
-            <td class="langs">
-              {#each locales as locale (locale)}
-                <span class="badge {post.translations[locale]?.status ?? ''}" title={localeName(locale)}>
-                  {locale.toUpperCase()} · {i18n.t.status[post.translations[locale]?.status ?? 'none']}
-                </span>
-              {/each}
-            </td>
-            <td class="muted">{formatDate(post.updatedAt)}</td>
+            <th>{i18n.t.posts.columns.title}</th>
+            <th>{i18n.t.posts.columns.section}</th>
+            <th>{i18n.t.posts.columns.languages}</th>
+            <th>{i18n.t.posts.columns.updated}</th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {#each result.items as post (post.id)}
+            <tr>
+              <td>
+                <a class="title" href="/posts/{post.id}">{postTitle(post.translations, i18n.locale) || i18n.t.posts.untitled}</a>
+              </td>
+              <td class="muted">{sectionName(post.sectionId)}</td>
+              <td>
+                <!-- El flex va dentro: en la celda rompería el borde de la fila. -->
+                <span class="langs">
+                  {#each locales as locale (locale)}
+                    <span class="badge {post.translations[locale]?.status ?? ''}" title={localeName(locale)}>
+                      {locale.toUpperCase()} · {i18n.t.status[post.translations[locale]?.status ?? 'none']}
+                    </span>
+                  {/each}
+                </span>
+              </td>
+              <td class="muted date">{formatDate(post.updatedAt)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
     <Pagination bind:page pageSize={PAGE_SIZE} total={result.total} />
   {/if}
 {/if}
@@ -160,6 +167,32 @@
   }
   .inline select {
     width: auto;
+  }
+  .table {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  .table table {
+    background: var(--surface);
+  }
+  .table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .table tbody tr:hover {
+    background: var(--hover);
+  }
+  .title {
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .title:hover {
+    color: var(--primary-text);
+    text-decoration: underline;
+  }
+  .date {
+    white-space: nowrap;
   }
   .langs {
     display: flex;

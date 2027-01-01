@@ -19,6 +19,7 @@ export const es = {
     previous: 'Anterior',
     next: 'Siguiente',
     page: (page: number, pages: number) => `Página ${page} de ${pages}`,
+    range: (from: number, to: number, total: number) => `${from}–${to} de ${total}`,
     retry: 'Reintentar',
     noPermission: 'Esta sección es solo para administradores.',
     unsavedChanges: 'Hay cambios sin guardar. ¿Salir de todos modos?',
@@ -102,6 +103,9 @@ export const es = {
     recentPosts: 'Posts recientes',
     newPost: 'Nuevo post',
     noPosts: 'Todavía no hay posts.',
+    viewAll: 'Ver todos',
+    morePosts: (count: number) => `y ${count} ${count === 1 ? 'post más' : 'posts más'}`,
+    upToDateHint: 'Todo lo marcado como publicado ya está en el sitio.',
   },
   posts: {
     title: 'Posts',

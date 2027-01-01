@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Copy from '@lucide/svelte/icons/copy';
   import File from '@lucide/svelte/icons/file';
   import FileSpreadsheet from '@lucide/svelte/icons/file-spreadsheet';
   import FileText from '@lucide/svelte/icons/file-text';
+  import Link from '@lucide/svelte/icons/link';
   import Presentation from '@lucide/svelte/icons/presentation';
   import Search from '@lucide/svelte/icons/search';
   import Trash from '@lucide/svelte/icons/trash';
@@ -187,10 +187,13 @@
       <span class="muted">{formatBytes(item.size)} · {formatDate(item.createdAt)}</span>
       {#if !onpick}
         <div class="actions">
-          <button type="button" class="btn small grow" onclick={() => copy(item)}>
-            <Copy size={14} />
-            {i18n.t.media.copyLink}
-          </button>
+          <button
+            type="button"
+            class="btn small icon-only"
+            title={i18n.t.media.copyLink}
+            aria-label="{i18n.t.media.copyLink}: {item.originalName}"
+            onclick={() => copy(item)}><Link size={14} /></button
+          >
           {#if session.isAdmin}
             <button
               type="button"
@@ -340,7 +343,11 @@
   .image .format {
     background: rgb(15 23 42 / 0.75);
   }
+  /* Fuera del flujo: así la altura de la imagen no estira la miniatura por
+     encima de su 4:3 (una foto vertical alargaba la tarjeta y toda la fila). */
   .thumb img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -360,8 +367,5 @@
     display: flex;
     gap: 0.35rem;
     margin-top: 0.35rem;
-  }
-  .actions .grow {
-    justify-content: center;
   }
 </style>
