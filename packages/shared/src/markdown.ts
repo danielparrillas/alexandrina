@@ -27,6 +27,26 @@ function createRenderer(options: RenderMarkdownOptions): MarkdownIt {
   md.validateLink = (url) =>
     url.startsWith(MEDIA_PREFIX) || url.startsWith(YOUTUBE_PREFIX) || defaultValidate(url);
 
+  // Una imagen de la biblioteca sola en su párrafo y con título (`![alt](media:x "Pie")`)
+  // se publica como <figure> con el título de leyenda, sin el <p> alrededor.
+  md.core.ruler.push('figure', (state) => {
+    const { tokens } = state;
+    for (let i = 1; i < tokens.length - 1; i++) {
+      const open = tokens[i - 1];
+      const inline = tokens[i];
+      const close = tokens[i + 1];
+      if (open?.type !== 'paragraph_open' || inline?.type !== 'inline' || close?.type !== 'paragraph_close') continue;
+      const children = (inline.children ?? []).filter((child) => !(child.type === 'text' && !child.content.trim()));
+      const image = children[0];
+      if (children.length !== 1 || image?.type !== 'image') continue;
+      const src = String(image.attrGet('src') ?? '');
+      if (!src.startsWith(MEDIA_PREFIX) || !image.attrGet('title')) continue;
+      image.meta = { ...image.meta, figure: true };
+      open.hidden = true;
+      close.hidden = true;
+    }
+  });
+
   md.renderer.rules.image = (tokens, index) => {
     const token = tokens[index];
     if (!token) return '';
@@ -47,7 +67,10 @@ function createRenderer(options: RenderMarkdownOptions): MarkdownIt {
     if (src.startsWith(MEDIA_PREFIX)) {
       const key = src.slice(MEDIA_PREFIX.length);
       if (!isMediaKey(key)) return '';
-      return `<img src="${escape(`${base}/${key}`)}" alt="${escape(alt)}" loading="lazy" decoding="async">`;
+      const img = `<img src="${escape(`${base}/${key}`)}" alt="${escape(alt)}" loading="lazy" decoding="async">`;
+      const caption = String(token.attrGet('title') ?? '');
+      if (token.meta?.figure && caption) return `<figure>${img}<figcaption>${escape(caption)}</figcaption></figure>\n`;
+      return img;
     }
     // Las imágenes solo salen de la biblioteca de archivos.
     return escape(alt);
@@ -72,7 +95,8 @@ function createRenderer(options: RenderMarkdownOptions): MarkdownIt {
 
 /**
  * Convierte el Markdown de un post en HTML seguro:
- * - `![texto](media:<clave>)`: imagen de la biblioteca.
+ * - `![texto](media:<clave>)`: imagen de la biblioteca; con título (`"Pie"`) y sola en su
+ *   párrafo, <figure> con el título como leyenda.
  * - `[Informe (PDF, 2.4 MB)](media:<clave>)`: enlace a un documento.
  * - `![título](youtube:<id>)`: iframe de youtube-nocookie.com.
  */

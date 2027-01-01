@@ -83,13 +83,14 @@ describe('ContentEditor', () => {
     await expect.element(ui.changes).toHaveTextContent('0');
   });
 
-  it('un contenido con tabla se abre en Markdown con un aviso, sin perder nada', async () => {
-    const table = '| a | b |\n| - | - |\n| 1 | 2 |';
+  it('un contenido que el editor cambiaría se abre en Markdown con un aviso, sin tocarlo', async () => {
+    // Dos listas seguidas con distinta viñeta: el editor visual las uniría en una.
+    const table = '* uno\n+ dos';
     const ui = await setup(table);
     await expect.element(ui.screen.getByText(i18n.t.posts.editor.unsupported)).toBeVisible();
     await expect.element(ui.screen.getByRole('button', { name: 'Markdown' })).toHaveAttribute('aria-pressed', 'true');
     await expect.element(page.getByRole('textbox', { name: 'Contenido' })).toHaveValue(table);
-    // Pedir la vista visual no la abre mientras siga la tabla.
+    // Pedir la vista visual no la abre mientras el texto siga así.
     await ui.screen.getByRole('button', { name: 'Visual' }).click();
     await expect.element(ui.screen.getByRole('button', { name: 'Markdown' })).toHaveAttribute('aria-pressed', 'true');
     await expect.element(ui.changes).toHaveTextContent('0');
@@ -103,6 +104,45 @@ describe('ContentEditor', () => {
     await expect.element(ui.editor.getByText('Texto viejo')).not.toBeInTheDocument();
     // Lo reemplazado no se puede deshacer hacia el texto anterior.
     await expect.element(ui.screen.getByRole('button', { name: 'Deshacer' })).toBeDisabled();
+  });
+
+  it('el tachado de la barra llega como ~~', async () => {
+    const ui = await setup();
+    await ui.editor.click();
+    await ui.screen.getByRole('button', { name: 'Tachado' }).click();
+    await userEvent.keyboard('viejo');
+    await expect.element(ui.value).toHaveTextContent('~~viejo~~');
+  });
+
+  it('inserta una tabla; Tab avanza de celda y agrega fila al final; Enter baja', async () => {
+    const ui = await setup();
+    await ui.editor.click();
+    await ui.screen.getByRole('button', { name: 'Tabla' }).click();
+    const text = () => ui.value.element().textContent ?? '';
+    await userEvent.keyboard('Nombre{Tab}Edad{Tab}Nota');
+    await expect.poll(text).toContain('| Nombre | Edad | Nota |\n| --- | --- | --- |');
+    // Tab pasa a la fila siguiente; Enter baja a la celda de abajo.
+    await userEvent.keyboard('{Tab}Ana{Enter}Luis');
+    await expect.poll(text).toContain('| Ana |  |  |\n| Luis |  |  |');
+    // En la última celda, Tab agrega una fila.
+    await userEvent.keyboard('{Tab}{Tab}{Tab}Eva');
+    await expect.poll(text).toContain('| Luis |  |  |\n| Eva |  |  |');
+    await ui.screen.getByRole('button', { name: 'Alinear la columna a la derecha' }).click();
+    await expect.poll(text).toContain('| ---: | --- | --- |');
+    await ui.screen.getByRole('button', { name: 'Quitar tabla' }).click();
+    await expect.poll(text).not.toContain('|');
+  });
+
+  it('el pie de foto de una imagen seleccionada se guarda como su título', async () => {
+    const ui = await setup('![Foto](media:0f8fad5b-d9cb-469f-a165-70867728950e.jpg)');
+    // El archivo no existe en la prueba: se ve el aviso en su lugar, y se selecciona igual.
+    await ui.editor.getByText(/Archivo no encontrado/).click();
+    const caption = ui.screen.getByLabelText('Pie de foto');
+    await expect.element(caption).toBeVisible();
+    await caption.fill('El equipo');
+    await expect.poll(() => ui.value.element().textContent).toBe(
+      '![Foto](media:0f8fad5b-d9cb-469f-a165-70867728950e.jpg "El equipo")',
+    );
   });
 
   it('la vista Markdown numera las líneas, colorea los símbolos y se recuerda', async () => {

@@ -46,6 +46,14 @@ describe('highlightMarkdown', () => {
     expect(kinds(lines[3])).toEqual(['punct:**', 'text:d', 'punct:**']);
   });
 
+  it('colorea el tachado y las tablas', () => {
+    const [strike, header, delimiter, row] = highlightMarkdown('~~no~~\n| a | b |\n| :-- | --: |\n| 1 \\| 2 | 3 |');
+    expect(kinds(strike)).toEqual(['punct:~~', 'text:no', 'punct:~~']);
+    expect(kinds(header)).toEqual(['punct:|', 'text: a ', 'punct:|', 'text: b ', 'punct:|']);
+    expect(kinds(delimiter)).toEqual(['punct:| :-- | --: |']);
+    expect(kinds(row)).toContain('escape:\\|');
+  });
+
   it('un guion bajo dentro de una palabra no es cursiva', () => {
     const [line] = highlightMarkdown('mi_archivo _cursiva_');
     expect(kinds(line)).toEqual(['text:mi_archivo ', 'punct:_', 'text:cursiva', 'punct:_']);

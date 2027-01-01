@@ -5,7 +5,8 @@ import { keymap } from 'prosemirror-keymap';
 import type { MarkType, Node, NodeType } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
 import { type Command, type EditorState, NodeSelection, type Plugin, TextSelection } from 'prosemirror-state';
-import { parseMarkdown, schema } from './markdown.ts';
+import { addRowAfter, cellAround, goToNextCell, isInTable, nextCell, selectedRect, tableEditing } from 'prosemirror-tables';
+import { type CellAlign, parseMarkdown, schema } from './markdown.ts';
 
 const { nodes, marks } = schema;
 
@@ -170,13 +171,16 @@ export function insertMarkdownBlock(markdown: string): Command {
   };
 }
 
-/** Cambia el texto alternativo (o el título del video) de la imagen seleccionada. */
-export function setImageAlt(alt: string): Command {
+/**
+ * Cambia un dato de la imagen seleccionada: `alt` (texto alternativo o título del
+ * video) o `title` (pie de foto). Vacío lo quita.
+ */
+export function setImageAttr(name: 'alt' | 'title', value: string): Command {
   return (state, dispatch) => {
     const { selection } = state;
     if (!(selection instanceof NodeSelection) || selection.node.type !== nodes.image) return false;
     if (dispatch) {
-      const tr = state.tr.setNodeMarkup(selection.from, undefined, { ...selection.node.attrs, alt: alt || null });
+      const tr = state.tr.setNodeMarkup(selection.from, undefined, { ...selection.node.attrs, [name]: value || null });
       dispatch(tr.setSelection(NodeSelection.create(tr.doc, selection.from)));
     }
     return true;
@@ -189,6 +193,109 @@ export function selectedImage(state: EditorState): Node | null {
   return selection instanceof NodeSelection && selection.node.type === nodes.image ? selection.node : null;
 }
 
+/**
+ * Inserta una tabla de `columns` × `rows` (la primera fila es el encabezado) en su
+ * propio bloque y deja el cursor en la primera celda.
+ */
+export function insertTable(columns = 3, rows = 3): Command {
+  return (state, dispatch) => {
+    if (isInTable(state)) return false;
+    if (!dispatch) return true;
+    const row = (type: NodeType) =>
+      nodes.table_row.create(null, Array.from({ length: columns }, () => type.createAndFill() ?? type.create()));
+    const table = nodes.table.create(null, [
+      row(nodes.table_header),
+      ...Array.from({ length: rows - 1 }, () => row(nodes.table_cell)),
+    ]);
+    const { $from } = state.selection;
+    const depth = $from.depth;
+    const parent = $from.node(depth);
+    const tr = state.tr;
+    let pos: number;
+    if (parent.type === nodes.paragraph && parent.content.size === 0) {
+      pos = $from.before(depth);
+      tr.replaceWith(pos, $from.after(depth), table);
+    } else {
+      pos = parent.isTextblock ? $from.after(depth) : state.selection.to;
+      tr.insert(pos, table);
+    }
+    const end = pos + table.nodeSize;
+    if (!tr.doc.resolve(end).nodeAfter) tr.insert(end, nodes.paragraph.create());
+    // pos + 1: dentro de la tabla; + 1: de la fila; + 1: de la celda.
+    tr.setSelection(TextSelection.create(tr.doc, pos + 3));
+    dispatch(tr.scrollIntoView());
+    return true;
+  };
+}
+
+/** Alineación de la columna del cursor (la de su encabezado), o `null`. */
+export function columnAlign(state: EditorState): CellAlign | null {
+  if (!isInTable(state)) return null;
+  const rect = selectedRect(state);
+  const header = rect.table.firstChild;
+  const cell = header && rect.left < header.childCount ? header.child(rect.left) : null;
+  const align = cell?.attrs.align;
+  return align === 'left' || align === 'center' || align === 'right' ? align : null;
+}
+
+/**
+ * Alinea las columnas seleccionadas: todas sus celdas, porque en Markdown la
+ * alineación es de la columna. Repetir la misma la quita.
+ */
+export function setColumnAlign(align: CellAlign): Command {
+  return (state, dispatch) => {
+    if (!isInTable(state)) return false;
+    if (!dispatch) return true;
+    const rect = selectedRect(state);
+    const next = columnAlign(state) === align ? null : align;
+    const tr = state.tr;
+    for (let row = 0; row < rect.map.height; row++) {
+      for (let col = rect.left; col < rect.right; col++) {
+        const pos = rect.map.map[row * rect.map.width + col];
+        if (pos === undefined) continue;
+        const cell = rect.table.nodeAt(pos);
+        if (cell) tr.setNodeMarkup(rect.tableStart + pos, undefined, { ...cell.attrs, align: next });
+      }
+    }
+    dispatch(tr);
+    return true;
+  };
+}
+
+export const tablePlugin: Plugin = tableEditing();
+
+/** Tab en la última celda: agrega una fila y pasa a su primera celda, como en una hoja de cálculo. */
+const nextCellOrNewRow: Command = (state, dispatch, view) => {
+  if (!isInTable(state)) return false;
+  if (goToNextCell(1)(state, dispatch)) return true;
+  if (!dispatch || !view) return true;
+  addRowAfter(state, dispatch);
+  return goToNextCell(1)(view.state, view.dispatch);
+};
+
+/**
+ * Enter en una celda: baja a la celda de abajo (al final de su texto). En la última
+ * fila sale de la tabla a un párrafo a continuación. Las celdas son de una línea.
+ */
+const cellBelow: Command = (state, dispatch) => {
+  if (!isInTable(state)) return false;
+  const $cell = cellAround(state.selection.$head);
+  if (!$cell) return false;
+  if (!dispatch) return true;
+  const $next = nextCell($cell, 'vert', 1);
+  const tr = state.tr;
+  if ($next?.nodeAfter) {
+    tr.setSelection(TextSelection.create(tr.doc, $next.pos + 1 + $next.nodeAfter.content.size));
+  } else {
+    // $cell está dentro de la fila: la tabla es su abuelo.
+    const after = $cell.after(-1);
+    if (!tr.doc.resolve(after).nodeAfter?.isTextblock) tr.insert(after, nodes.paragraph.create());
+    tr.setSelection(TextSelection.create(tr.doc, after + 1));
+  }
+  dispatch(tr.scrollIntoView());
+  return true;
+};
+
 export function insertHorizontalRule(): Command {
   return (state, dispatch) => {
     if (dispatch) dispatch(state.tr.replaceSelectionWith(nodes.horizontal_rule.create()).scrollIntoView());
@@ -198,7 +305,8 @@ export function insertHorizontalRule(): Command {
 
 /** Atajos de teclado. `Mod` es Ctrl en Windows/Linux y Cmd en macOS. */
 export function buildKeymap(onLink: () => void): Plugin {
-  const hardBreak: Command = chainCommands(exitCode, (state, dispatch) => {
+  // En una celda no hay saltos de línea (Markdown no los admite en tablas).
+  const hardBreak: Command = chainCommands(exitCode, (state) => isInTable(state), (state, dispatch) => {
     if (dispatch) dispatch(state.tr.replaceSelectionWith(nodes.hard_break.create()).scrollIntoView());
     return true;
   });
@@ -209,15 +317,17 @@ export function buildKeymap(onLink: () => void): Plugin {
     'Mod-b': toggleMark(marks.strong),
     'Mod-i': toggleMark(marks.em),
     'Mod-e': toggleMark(marks.code),
+    'Shift-Mod-x': toggleMark(marks.strike),
     'Mod-k': () => {
       onLink();
       return true;
     },
     'Shift-Enter': hardBreak,
     'Mod-Enter': hardBreak,
-    Enter: splitListItem(nodes.list_item),
-    Tab: sinkListItem(nodes.list_item),
-    'Shift-Tab': liftListItem(nodes.list_item),
+    Enter: chainCommands(cellBelow, splitListItem(nodes.list_item)),
+    // En una tabla, Tab pasa de celda (y agrega fila al final); en una lista, sangra.
+    Tab: chainCommands(nextCellOrNewRow, sinkListItem(nodes.list_item)),
+    'Shift-Tab': chainCommands(goToNextCell(-1), liftListItem(nodes.list_item)),
     'Mod-Alt-0': setBlock('paragraph'),
     'Mod-Alt-2': setBlock('heading2'),
     'Mod-Alt-3': setBlock('heading3'),

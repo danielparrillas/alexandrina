@@ -59,6 +59,8 @@ export function imageView(mediaUrl: string, texts: ImageViewTexts) {
           dom.replaceChildren(element('span', 'pm-image-note', `${texts.missingFile}: ${alt || kind.key}`));
         };
         dom.append(img);
+        const caption = String(node.attrs.title ?? '');
+        if (caption) dom.append(element('span', 'pm-caption', caption));
       } else if (kind.kind === 'video') {
         const thumb = element('img', 'pm-video-thumb');
         // Miniatura pública de YouTube; el sitio muestra el reproductor de youtube-nocookie.
@@ -78,7 +80,8 @@ export function imageView(mediaUrl: string, texts: ImageViewTexts) {
       dom,
       update(node) {
         if (node.type !== current.type) return false;
-        if (node.attrs.src !== current.attrs.src || node.attrs.alt !== current.attrs.alt) render(node);
+        const changed = (['src', 'alt', 'title'] as const).some((name) => node.attrs[name] !== current.attrs[name]);
+        if (changed) render(node);
         current = node;
         return true;
       },

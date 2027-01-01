@@ -8,6 +8,7 @@ import {
   schema as commonmarkSchema,
 } from 'prosemirror-markdown';
 import { type Node, Schema } from 'prosemirror-model';
+import { tableNodes } from 'prosemirror-tables';
 
 /**
  * Esquema del editor visual: lo mismo que CommonMark (párrafos, títulos, listas,
@@ -27,8 +28,37 @@ type NodeName =
   | 'list_item'
   | 'text'
   | 'image'
-  | 'hard_break';
-type MarkName = 'em' | 'strong' | 'link' | 'code';
+  | 'hard_break'
+  | 'table'
+  | 'table_row'
+  | 'table_cell'
+  | 'table_header';
+type MarkName = 'em' | 'strong' | 'link' | 'code' | 'strike';
+
+export type CellAlign = 'left' | 'center' | 'right';
+
+function cellAlign(value: unknown): CellAlign | null {
+  return value === 'left' || value === 'center' || value === 'right' ? value : null;
+}
+
+/**
+ * Tablas de GFM: una fila de encabezado y celdas de una sola línea (texto con
+ * formato e imágenes, sin párrafos). La alineación es por columna, como en Markdown.
+ */
+const tables = tableNodes({
+  tableGroup: 'block',
+  cellContent: '(text | image)*',
+  cellAttributes: {
+    align: {
+      default: null,
+      getFromDOM: (dom) => cellAlign(dom.style.textAlign),
+      setDOMAttr: (value, attrs) => {
+        const align = cellAlign(value);
+        if (align) attrs.style = `${String(attrs.style ?? '')}text-align: ${align};`;
+      },
+    },
+  },
+});
 
 export const schema = new Schema<NodeName, MarkName>({
   nodes: commonmarkSchema.spec.nodes
@@ -77,37 +107,43 @@ export const schema = new Schema<NodeName, MarkName>({
         { start: node.attrs.order === 1 ? null : node.attrs.order, 'data-tight': String(node.attrs.tight) },
         0,
       ],
-    }),
-  marks: commonmarkSchema.spec.marks.update('link', {
-    attrs: { href: { validate: 'string' }, title: { default: null } },
-    inclusive: false,
-    // Al pegar desde otra web se descartan los enlaces `javascript:` y similares.
-    parseDOM: [
-      {
-        tag: 'a[href], a[data-href]',
-        getAttrs: (dom) => {
-          const href = dom.getAttribute('data-href') ?? dom.getAttribute('href') ?? '';
-          return isSafeHref(href) ? { href, title: dom.getAttribute('title') } : false;
-        },
-      },
-    ],
-    // Los documentos (`media:`) no tienen dirección navegable dentro del panel.
-    toDOM: (mark) => {
-      const href = String(mark.attrs.href);
-      const media = href.startsWith(MEDIA_PREFIX);
-      return [
-        'a',
+    })
+    .append(tables),
+  marks: commonmarkSchema.spec.marks
+    .update('link', {
+      attrs: { href: { validate: 'string' }, title: { default: null } },
+      inclusive: false,
+      // Al pegar desde otra web se descartan los enlaces `javascript:` y similares.
+      parseDOM: [
         {
-          href: media ? null : href,
-          'data-href': href,
-          title: mark.attrs.title,
-          class: media ? 'document' : null,
-          rel: 'noopener noreferrer',
+          tag: 'a[href], a[data-href]',
+          getAttrs: (dom) => {
+            const href = dom.getAttribute('data-href') ?? dom.getAttribute('href') ?? '';
+            return isSafeHref(href) ? { href, title: dom.getAttribute('title') } : false;
+          },
         },
-        0,
-      ];
-    },
-  }),
+      ],
+      // Los documentos (`media:`) no tienen dirección navegable dentro del panel.
+      toDOM: (mark) => {
+        const href = String(mark.attrs.href);
+        const media = href.startsWith(MEDIA_PREFIX);
+        return [
+          'a',
+          {
+            href: media ? null : href,
+            'data-href': href,
+            title: mark.attrs.title,
+            class: media ? 'document' : null,
+            rel: 'noopener noreferrer',
+          },
+          0,
+        ];
+      },
+    })
+    .addToEnd('strike', {
+      parseDOM: [{ tag: 's' }, { tag: 'del' }, { tag: 'strike' }, { style: 'text-decoration=line-through' }],
+      toDOM: () => ['s'],
+    }),
 });
 
 export const MEDIA_PREFIX = 'media:';
@@ -139,15 +175,61 @@ const parser = new MarkdownParser(schema, createTokenizer(), {
       title: token.attrGet('title') || null,
     }),
   },
-  // Sin `ignore`, un token desconocido (tabla, tachado…) hace fallar el análisis y
-  // el contenido se queda en la vista Markdown en vez de perder partes.
+  s: { mark: 'strike' },
+  table: { block: 'table' },
+  thead: { ignore: true },
+  tbody: { ignore: true },
+  tr: { block: 'table_row' },
+  th: { block: 'table_header', getAttrs: (token) => ({ align: alignFromStyle(token.attrGet('style')) }) },
+  td: { block: 'table_cell', getAttrs: (token) => ({ align: alignFromStyle(token.attrGet('style')) }) },
+  // Sin `ignore`, un token desconocido hace fallar el análisis y el contenido se
+  // queda en la vista Markdown en vez de perder partes.
 });
+
+function alignFromStyle(style: string | number | null): CellAlign | null {
+  return cellAlign(String(style ?? '').match(/text-align:\s*(\w+)/)?.[1]);
+}
+
+/** Markdown de una celda: una línea, con `|` escapado para no partir la fila. */
+function cellMarkdown(cell: Node): string {
+  const paragraph = schema.node('paragraph', null, cell.content);
+  return serializer
+    .serialize(schema.node('doc', null, [paragraph]))
+    .replace(/\s*\n\s*/g, ' ')
+    .replace(/\|/g, '\\|')
+    .trim();
+}
+
+const DELIMITER: Record<CellAlign | 'none', string> = { none: '---', left: ':---', center: ':---:', right: '---:' };
 
 const serializer = new MarkdownSerializer(
   {
     ...defaultMarkdownSerializer.nodes,
     bullet_list(state, node) {
       state.renderList(node, '  ', () => '- ');
+    },
+    table(state, node) {
+      const rows: string[][] = [];
+      node.forEach((row) => {
+        const cells: string[] = [];
+        row.forEach((cell) => cells.push(cellMarkdown(cell)));
+        rows.push(cells);
+      });
+      const header = node.firstChild;
+      const width = Math.max(...rows.map((cells) => cells.length), 1);
+      const aligns: string[] = [];
+      for (let i = 0; i < width; i++) {
+        const align = header && i < header.childCount ? cellAlign(header.child(i).attrs.align) : null;
+        aligns.push(DELIMITER[align ?? 'none']);
+      }
+      const line = (cells: string[]) =>
+        `| ${Array.from({ length: width }, (_, i) => cells[i] ?? '').join(' | ')} |`;
+      const lines = [line(rows[0] ?? []), line(aligns), ...rows.slice(1).map(line)];
+      lines.forEach((text, index) => {
+        state.write(text);
+        if (index < lines.length - 1) state.ensureNewLine();
+      });
+      state.closeBlock(node);
     },
     image(state, node) {
       const alt = String(node.attrs.alt ?? '');
@@ -156,7 +238,7 @@ const serializer = new MarkdownSerializer(
       state.write(`![${state.esc(alt)}](${src}${title})`);
     },
   },
-  defaultMarkdownSerializer.marks,
+  { ...defaultMarkdownSerializer.marks, strike: { open: '~~', close: '~~', mixable: true, expelEnclosingWhitespace: true } },
   // Un `&copy;` o un `<https://…>` escritos como texto no deben convertirse en
   // entidad ni en enlace al publicar.
   { escapeExtraCharacters: /&(?=#?\w+;)|<(?=[^\s<>]+[:@][^\s<>]*>)/g },

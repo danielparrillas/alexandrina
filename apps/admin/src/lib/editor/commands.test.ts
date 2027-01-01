@@ -1,6 +1,6 @@
 import { type Command, EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { describe, expect, it } from 'vitest';
-import { blockKind, insertMarkdownBlock, linkAt, removeLink, setImageAlt, setLink, toggleList } from './commands.ts';
+import { blockKind, columnAlign, insertTable, setColumnAlign, insertMarkdownBlock, linkAt, removeLink, setImageAttr, setLink, toggleList } from './commands.ts';
 import { parseMarkdown, schema, serializeMarkdown } from './markdown.ts';
 
 /** Estado con el cursor en `at` (posición del documento). */
@@ -73,11 +73,36 @@ describe('enlaces', () => {
   });
 });
 
-describe('setImageAlt', () => {
+describe('setImageAttr', () => {
   it('cambia el texto alternativo de la imagen seleccionada', () => {
     const base = stateOf(IMAGE);
     const selected = base.apply(base.tr.setSelection(NodeSelection.create(base.doc, 1)));
-    const next = apply(selected, setImageAlt('Equipo completo'));
+    const next = apply(selected, setImageAttr('alt', 'Equipo completo'));
     expect(serializeMarkdown(next.doc)).toBe('![Equipo completo](media:0f8fad5b-d9cb-469f-a165-70867728950e.jpg)');
+  });
+
+  it('el pie de foto se guarda como título de la imagen, y vacío se quita', () => {
+    const base = stateOf(IMAGE);
+    const selected = base.apply(base.tr.setSelection(NodeSelection.create(base.doc, 1)));
+    const captioned = apply(selected, setImageAttr('title', 'El equipo en 2026'));
+    expect(serializeMarkdown(captioned.doc)).toBe('![Foto](media:0f8fad5b-d9cb-469f-a165-70867728950e.jpg "El equipo en 2026")');
+    expect(serializeMarkdown(apply(captioned, setImageAttr('title', '')).doc)).toBe(IMAGE);
+  });
+});
+
+describe('tablas', () => {
+  it('inserta una tabla de 3 × 3 con encabezado y el cursor en la primera celda', () => {
+    const next = apply(stateOf(''), insertTable());
+    expect(serializeMarkdown(next.doc)).toBe('|  |  |  |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |');
+    expect(next.selection.$from.parent.type).toBe(schema.nodes.table_header);
+  });
+
+  it('alinea toda la columna y, repetida, quita la alineación', () => {
+    const table = stateOf('| a | b |\n| - | - |\n| 1 | 2 |', 3);
+    const right = apply(table, setColumnAlign('right'));
+    expect(columnAlign(right)).toBe('right');
+    expect(serializeMarkdown(right.doc)).toBe('| a | b |\n| ---: | --- |\n| 1 | 2 |');
+    const none = apply(right, setColumnAlign('right'));
+    expect(serializeMarkdown(none.doc)).toBe('| a | b |\n| --- | --- |\n| 1 | 2 |');
   });
 });

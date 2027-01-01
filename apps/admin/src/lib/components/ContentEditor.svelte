@@ -1,6 +1,8 @@
 <script lang="ts">
   import Bold from '@lucide/svelte/icons/bold';
   import Code from '@lucide/svelte/icons/code';
+  import Columns2PlusLeft from '@lucide/svelte/icons/columns-2-plus-left';
+  import Columns2PlusRight from '@lucide/svelte/icons/columns-2-plus-right';
   import FileText from '@lucide/svelte/icons/file-text';
   import ImageIcon from '@lucide/svelte/icons/image';
   import Italic from '@lucide/svelte/icons/italic';
@@ -9,6 +11,13 @@
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
   import Minus from '@lucide/svelte/icons/minus';
   import Redo2 from '@lucide/svelte/icons/redo-2';
+  import Rows2PlusBottom from '@lucide/svelte/icons/rows-2-plus-bottom';
+  import Rows2PlusTop from '@lucide/svelte/icons/rows-2-plus-top';
+  import Strikethrough from '@lucide/svelte/icons/strikethrough';
+  import TableIcon from '@lucide/svelte/icons/table';
+  import TextAlignCenter from '@lucide/svelte/icons/text-align-center';
+  import TextAlignEnd from '@lucide/svelte/icons/text-align-end';
+  import TextAlignStart from '@lucide/svelte/icons/text-align-start';
   import TextQuote from '@lucide/svelte/icons/text-quote';
   import Undo2 from '@lucide/svelte/icons/undo-2';
   import Video from '@lucide/svelte/icons/video';
@@ -18,6 +27,17 @@
   import { type Node, Slice } from 'prosemirror-model';
   import { type Command, EditorState } from 'prosemirror-state';
   import { EditorView } from 'prosemirror-view';
+  import {
+    addColumnAfter,
+    addColumnBefore,
+    addRowAfter,
+    addRowBefore,
+    deleteColumn,
+    deleteRow,
+    deleteTable,
+    isInTable,
+  } from 'prosemirror-tables';
+  import 'prosemirror-tables/style/tables.css';
   import 'prosemirror-view/style/prosemirror.css';
   import { untrack } from 'svelte';
   import {
@@ -26,9 +46,11 @@
     blockKind,
     buildInputRules,
     buildKeymap,
+    columnAlign,
     HEADING_LEVELS,
     insertHorizontalRule,
     insertMarkdownBlock,
+    insertTable,
     isInside,
     isMarkActive,
     type LinkRange,
@@ -36,12 +58,14 @@
     removeLink,
     selectedImage,
     setBlock,
-    setImageAlt,
+    setColumnAlign,
+    setImageAttr,
     setLink,
+    tablePlugin,
     toggleBlockquote,
     toggleList,
   } from '#lib/editor/commands.ts';
-  import { canEditVisually, MEDIA_PREFIX, parseMarkdown, schema, serializeMarkdown } from '#lib/editor/markdown.ts';
+  import { type CellAlign, canEditVisually, MEDIA_PREFIX, parseMarkdown, schema, serializeMarkdown } from '#lib/editor/markdown.ts';
   import { imageKind, imageView, placeholder } from '#lib/editor/views.ts';
   import { formatBytes, i18n } from '#lib/i18n.svelte.ts';
   import { documentLabel, linkHref, youtubeId } from '#lib/posts.ts';
@@ -139,6 +163,7 @@
         buildKeymap(openLink),
         baseKeys,
         history(),
+        tablePlugin,
         placeholder(i18n.t.posts.editor.placeholder),
       ],
     });
@@ -236,6 +261,7 @@
   const snapshot = $derived(editorState);
   const kind = $derived<BlockKind>(snapshot ? blockKind(snapshot) : 'paragraph');
   const otherLabel = $derived.by(() => {
+    if (inTable) return i18n.t.posts.editor.table;
     if (!snapshot || kind !== 'other') return i18n.t.posts.editor.mixed;
     const parent = snapshot.selection.$from.parent;
     return parent.type === nodes.heading && snapshot.selection.$from.sameParent(snapshot.selection.$to)
@@ -243,7 +269,9 @@
       : i18n.t.posts.editor.mixed;
   });
   const image = $derived(snapshot ? selectedImage(snapshot) : null);
-  const imageIsVideo = $derived(image ? imageKind(String(image.attrs.src)).kind === 'video' : false);
+  const imageType = $derived(image ? imageKind(String(image.attrs.src)).kind : null);
+  const inTable = $derived(snapshot ? isInTable(snapshot) : false);
+  const align = $derived(snapshot && inTable ? columnAlign(snapshot) : null);
 
   type Tool = { label: string; keys?: string; icon: typeof Bold; active: boolean; enabled: boolean; action: () => void };
 
@@ -254,6 +282,7 @@
       [
         { label: t.bold, keys: `${mod}+B`, icon: Bold, active: isMarkActive(snapshot, marks.strong), enabled: can(toggleMark(marks.strong)), action: () => run(toggleMark(marks.strong)) },
         { label: t.italic, keys: `${mod}+I`, icon: Italic, active: isMarkActive(snapshot, marks.em), enabled: can(toggleMark(marks.em)), action: () => run(toggleMark(marks.em)) },
+        { label: t.strike, keys: isMac ? '⇧⌘X' : 'Ctrl+Shift+X', icon: Strikethrough, active: isMarkActive(snapshot, marks.strike), enabled: can(toggleMark(marks.strike)), action: () => run(toggleMark(marks.strike)) },
         { label: t.inlineCode, keys: `${mod}+E`, icon: Code, active: isMarkActive(snapshot, marks.code), enabled: can(toggleMark(marks.code)), action: () => run(toggleMark(marks.code)) },
         { label: t.link, keys: `${mod}+K`, icon: LinkIcon, active: linkAt(snapshot) !== null, enabled: kind !== 'code', action: openLink },
       ],
@@ -261,6 +290,7 @@
         { label: t.bulletList, icon: List, active: isInside(snapshot, nodes.bullet_list), enabled: can(toggleList(nodes.bullet_list)), action: () => run(toggleList(nodes.bullet_list)) },
         { label: t.orderedList, icon: ListOrdered, active: isInside(snapshot, nodes.ordered_list), enabled: can(toggleList(nodes.ordered_list)), action: () => run(toggleList(nodes.ordered_list)) },
         { label: t.quote, icon: TextQuote, active: isInside(snapshot, nodes.blockquote), enabled: can(toggleBlockquote()), action: () => run(toggleBlockquote()) },
+        { label: t.table, icon: TableIcon, active: inTable, enabled: can(insertTable()), action: () => run(insertTable()) },
         { label: t.rule, icon: Minus, active: false, enabled: can(insertHorizontalRule()), action: () => run(insertHorizontalRule()) },
       ],
       [
@@ -269,6 +299,19 @@
       ],
     ];
   });
+
+  const tableTools = $derived([
+    { label: i18n.t.posts.editor.rowAbove, icon: Rows2PlusTop, command: addRowBefore },
+    { label: i18n.t.posts.editor.rowBelow, icon: Rows2PlusBottom, command: addRowAfter },
+    { label: i18n.t.posts.editor.columnLeft, icon: Columns2PlusLeft, command: addColumnBefore },
+    { label: i18n.t.posts.editor.columnRight, icon: Columns2PlusRight, command: addColumnAfter },
+  ]);
+
+  const alignOptions = $derived<{ value: CellAlign; label: string; icon: typeof Bold }[]>([
+    { value: 'left', label: i18n.t.posts.editor.alignLeft, icon: TextAlignStart },
+    { value: 'center', label: i18n.t.posts.editor.alignCenter, icon: TextAlignCenter },
+    { value: 'right', label: i18n.t.posts.editor.alignRight, icon: TextAlignEnd },
+  ]);
 
   function openLink() {
     if (!view) return;
@@ -380,6 +423,7 @@
           class="block"
           aria-label={i18n.t.posts.editor.blockType}
           value={kind}
+          disabled={inTable}
           onchange={(event) => {
             const option = blockOptions.find((o) => o === event.currentTarget.value);
             if (option) run(setBlock(option));
@@ -437,22 +481,46 @@
     </div>
 
     {#if visual && image}
-      <div class="media-bar">
-        <label for="{uid}-alt">{imageIsVideo ? i18n.t.posts.editor.videoTitle : i18n.t.posts.editor.imageAlt}</label>
-        <input
-          id="{uid}-alt"
-          value={String(image.attrs.alt ?? '')}
-          maxlength="300"
-          placeholder={imageIsVideo ? i18n.t.posts.videoFallback : i18n.t.posts.editor.imageAltHint}
-          oninput={(event) => run(setImageAlt(event.currentTarget.value.replace(/[[\]]/g, '')), false)}
-          onkeydown={(event) => {
-            if (event.key === 'Enter' || event.key === 'Escape') {
-              event.preventDefault();
-              view?.focus();
-            }
-          }}
-        />
+      <div class="context-bar">
+        {@render imageField(
+          'alt',
+          imageType === 'video' ? i18n.t.posts.editor.videoTitle : i18n.t.posts.editor.imageAlt,
+          imageType === 'video' ? i18n.t.posts.videoFallback : i18n.t.posts.editor.imageAltHint,
+        )}
+        {#if imageType === 'media'}
+          {@render imageField('title', i18n.t.posts.editor.caption, i18n.t.posts.editor.captionHint)}
+        {/if}
         <button type="button" class="btn small danger" onclick={() => run(deleteSelection)}>{i18n.t.posts.editor.removeMedia}</button>
+      </div>
+    {:else if visual && inTable}
+      <div class="context-bar" role="toolbar" aria-label={i18n.t.posts.editor.tableTools}>
+        {#each tableTools as tool (tool.label)}
+          <button
+            type="button"
+            class="tool"
+            title={tool.label}
+            aria-label={tool.label}
+            disabled={!can(tool.command)}
+            onmousedown={(event) => event.preventDefault()}
+            onclick={() => run(tool.command)}><tool.icon size={16} /></button
+          >
+        {/each}
+        <span class="sep" aria-hidden="true"></span>
+        {#each alignOptions as option (option.value)}
+          <button
+            type="button"
+            class={{ tool: true, active: align === option.value }}
+            title={option.label}
+            aria-label={option.label}
+            aria-pressed={align === option.value}
+            onmousedown={(event) => event.preventDefault()}
+            onclick={() => run(setColumnAlign(option.value))}><option.icon size={16} /></button
+          >
+        {/each}
+        <span class="grow"></span>
+        <button type="button" class="btn small danger" disabled={!can(deleteRow)} onmousedown={(event) => event.preventDefault()} onclick={() => run(deleteRow)}>{i18n.t.posts.editor.deleteRow}</button>
+        <button type="button" class="btn small danger" disabled={!can(deleteColumn)} onmousedown={(event) => event.preventDefault()} onclick={() => run(deleteColumn)}>{i18n.t.posts.editor.deleteColumn}</button>
+        <button type="button" class="btn small danger" onmousedown={(event) => event.preventDefault()} onclick={() => run(deleteTable)}>{i18n.t.posts.editor.deleteTable}</button>
       </div>
     {/if}
 
@@ -520,6 +588,27 @@
     {/if}
   {/snippet}
 </Dialog>
+
+{#snippet imageField(name: 'alt' | 'title', label: string, hint: string)}
+  <label for="{uid}-{name}">{label}</label>
+  <input
+    id="{uid}-{name}"
+    value={String(image?.attrs[name] ?? '')}
+    maxlength="300"
+    placeholder={hint}
+    oninput={(event) => {
+      // Sin corchetes ni comillas: romperían la sintaxis de la imagen.
+      const value = event.currentTarget.value.replace(name === 'alt' ? /[[\]]/g : /"/g, '');
+      run(setImageAttr(name, value), false);
+    }}
+    onkeydown={(event) => {
+      if (event.key === 'Enter' || event.key === 'Escape') {
+        event.preventDefault();
+        view?.focus();
+      }
+    }}
+  />
+{/snippet}
 
 <style>
   .head {
@@ -617,7 +706,7 @@
     outline: 2px solid var(--primary);
     outline-offset: -2px;
   }
-  .media-bar {
+  .context-bar {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -625,12 +714,12 @@
     border-bottom: 1px solid var(--border);
     background: var(--bg);
   }
-  .media-bar label {
+  .context-bar label {
     margin: 0;
     font-size: 0.85rem;
     white-space: nowrap;
   }
-  .media-bar input {
+  .context-bar input {
     padding: 0.2rem 0.5rem;
   }
   .preview,
@@ -693,6 +782,57 @@
   }
   .visual :global(li > p:first-child) {
     margin-top: 0;
+  }
+  /* Tablas: como en el sitio, con encabezado y desplazamiento horizontal si no caben. */
+  .preview :global(table),
+  .visual :global(table) {
+    width: 100%;
+    margin: 1rem 0;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .visual :global(.tableWrapper) {
+    margin: 1rem 0;
+  }
+  .visual :global(.tableWrapper table) {
+    margin: 0;
+  }
+  .preview :global(th),
+  .preview :global(td),
+  .visual :global(th),
+  .visual :global(td) {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  /* Sin el estilo de los listados del panel (mayúsculas, gris): aquí es contenido. */
+  .preview :global(th),
+  .visual :global(th) {
+    background: var(--bg);
+    color: var(--text);
+    font-size: inherit;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .visual :global(td),
+  .visual :global(th) {
+    min-width: 4rem;
+  }
+  .visual :global(.selectedCell::after) {
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  .preview :global(figure) {
+    margin: 1.25rem 0;
+  }
+  .preview :global(figcaption),
+  .visual :global(.pm-caption) {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
   }
   .visual :global(hr) {
     border: 0;

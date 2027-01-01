@@ -8,7 +8,7 @@ export type TokenKind =
   | 'marker'
   /** Texto de un título. */
   | 'heading'
-  /** `**`, `*`, `_`, los corchetes y paréntesis de un enlace, las comillas invertidas. */
+  /** `**`, `*`, `_`, `~~`, `|` de las tablas, corchetes y paréntesis de un enlace, comillas invertidas. */
   | 'punct'
   /** Dirección de un enlace. */
   | 'url'
@@ -34,7 +34,11 @@ const LINK = /(!?\[)([^\]\n]*)(\]\()([^)\s]*)((?:\s+"[^"\n]*")?\))/y;
 const CODE = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/y;
 const ESCAPE = /\\[!-/:-@[-`{-~]/y;
 const AUTOLINK = /<[a-z][a-z0-9+.-]*:[^\s<>]*>/iy;
-const EMPHASIS = /\*+|_+/y;
+const EMPHASIS = /\*+|_+|~~/y;
+// Separadores de columna de una tabla (el `\|` escapado se colorea antes como escape).
+const PIPE = /\|/y;
+// Fila de alineación de una tabla: `| :--- | ---: |`.
+const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
 function push(tokens: Token[], kind: TokenKind, text: string) {
   if (!text) return;
@@ -82,6 +86,12 @@ function inline(tokens: Token[], line: string, base: TokenKind = 'text') {
       i += link[0].length;
       continue;
     }
+    const pipe = match(PIPE, line, i);
+    if (pipe) {
+      push(tokens, 'punct', pipe[0]);
+      i += 1;
+      continue;
+    }
     const autolink = match(AUTOLINK, line, i);
     if (autolink) {
       push(tokens, 'url', autolink[0]);
@@ -122,6 +132,10 @@ export function highlightMarkdown(source: string): Token[][] {
       fence = fenceMatch[1] ?? '```';
       push(tokens, 'punct', fenceMatch[0]);
       push(tokens, 'code', line.slice(fenceMatch[0].length));
+      return tokens;
+    }
+    if (line.includes('|') && TABLE_DELIMITER.test(line)) {
+      push(tokens, 'punct', line);
       return tokens;
     }
     if (RULE.test(line)) {

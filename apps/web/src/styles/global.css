@@ -366,6 +366,46 @@ h3 {
   border-radius: 0.5rem;
 }
 
+/* Pie de foto: `![alt](media:x "Pie")` sola en su párrafo. */
+.prose figure {
+  margin: 1.5rem 0;
+}
+
+.prose figure img {
+  display: block;
+  width: 100%;
+}
+
+.prose figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Tablas: en pantallas chicas se desplazan a lo ancho en vez de desbordar la página. */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 0.975rem;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--surface);
+  font-weight: 600;
+}
+
 /* Icono según el tipo de documento (PDF, Word, Excel, PowerPoint). Sale de la extensión
    del enlace: no cambia el Markdown ni el HTML, y el icono es decorativo (no es texto). */
 .prose a:is([href$='.pdf' i], [href$='.docx' i], [href$='.xlsx' i], [href$='.pptx' i])::before {

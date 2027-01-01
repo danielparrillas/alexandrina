@@ -19,6 +19,29 @@ describe('renderMarkdown', () => {
     expect(html).toContain(`<img src="${MEDIA}/${IMAGE_KEY}" alt="Gráfico &quot;anual&quot;" loading="lazy" decoding="async">`);
   });
 
+  it('una imagen sola con título lleva pie de foto en un <figure>, sin <p> alrededor', () => {
+    const html = render(`Antes\n\n![Equipo](media:${IMAGE_KEY} "El equipo <2026>")\n\nDespués`);
+    expect(html).toContain(
+      `<figure><img src="${MEDIA}/${IMAGE_KEY}" alt="Equipo" loading="lazy" decoding="async"><figcaption>El equipo &lt;2026&gt;</figcaption></figure>`,
+    );
+    expect(html).not.toMatch(/<p>\s*<figure>/);
+    expect(html).toContain('<p>Antes</p>');
+  });
+
+  it('sin título, o con texto en el mismo párrafo, la imagen no lleva pie', () => {
+    expect(render(`![Equipo](media:${IMAGE_KEY})`)).not.toContain('<figure>');
+    const inline = render(`Mira ![Equipo](media:${IMAGE_KEY} "Pie") aquí`);
+    expect(inline).not.toContain('<figure>');
+    expect(inline).toContain('<p>Mira <img');
+  });
+
+  it('publica el tachado y las tablas de GFM', () => {
+    expect(render('~~antes~~')).toContain('<s>antes</s>');
+    const table = render('| a | b |\n| :- | -: |\n| 1 | 2 |');
+    expect(table).toContain('<th style="text-align:left">a</th>');
+    expect(table).toContain('<td style="text-align:right">2</td>');
+  });
+
   it('acepta una base con barra final', () => {
     const html = renderMarkdown(`![x](media:${IMAGE_KEY})`, { mediaUrl: `${MEDIA}/` });
     expect(html).toContain(`src="${MEDIA}/${IMAGE_KEY}"`);

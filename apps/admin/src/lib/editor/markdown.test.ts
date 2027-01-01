@@ -49,6 +49,28 @@ describe('parseMarkdown y serializeMarkdown', () => {
     expect(parseMarkdown(markdown).textContent).toBe('2 * 3 = 6, [nota], &copy; y <https://example.com>');
   });
 
+  it('conservan el tachado y las tablas con su alineación', () => {
+    const markdown = [
+      'Antes ~~tachado~~ después',
+      '',
+      '| Nombre | Cantidad | Nota |',
+      '| :--- | ---: | :---: |',
+      '| **Uno** | 1 | a \\| b |',
+      '| Dos | 2 |  |',
+    ].join('\n');
+    expect(roundTrip(markdown)).toBe(markdown);
+  });
+
+  it('completa las filas cortas de una tabla', () => {
+    expect(roundTrip('| a | b |\n| - | - |\n| 1 |')).toBe('| a | b |\n| --- | --- |\n| 1 |  |');
+  });
+
+  it('una tabla dentro de una lista conserva la sangría en cada fila', () => {
+    const markdown = '- Lista\n\n  | a |\n  | --- |\n  | 1 |';
+    expect(canEditVisually(markdown)).toBe(true);
+    expect(roundTrip(markdown)).toContain('  | --- |');
+  });
+
   it('un texto vacío da un documento con un párrafo vacío', () => {
     const doc = parseMarkdown('');
     expect(doc.childCount).toBe(1);
@@ -64,9 +86,14 @@ describe('canEditVisually', () => {
     expect(canEditVisually('![Foto](media:0f8fad5b-d9cb-469f-a165-70867728950e.jpg)\n\n![Video](youtube:dQw4w9WgXcQ)')).toBe(true);
   });
 
-  it('rechaza tablas y tachado, que el editor perdería', () => {
-    expect(canEditVisually('| a | b |\n| - | - |\n| 1 | 2 |')).toBe(false);
-    expect(canEditVisually('Precio ~~antes~~ ahora')).toBe(false);
+  it('acepta tablas y tachado', () => {
+    expect(canEditVisually('| a | b |\n| - | - |\n| 1 | 2 |')).toBe(true);
+    expect(canEditVisually('| a | b |\n| :-: | --: |\n| 1 | |\n| 2 | 3 |')).toBe(true);
+    expect(canEditVisually('Precio ~~antes~~ ahora')).toBe(true);
+  });
+
+  it('rechaza lo que el editor cambiaría: dos listas seguidas con distinta viñeta se unirían', () => {
+    expect(canEditVisually('* uno\n+ dos')).toBe(false);
   });
 });
 
