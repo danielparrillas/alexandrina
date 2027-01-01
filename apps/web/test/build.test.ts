@@ -49,7 +49,7 @@ const BILINGUAL: Fixture = {
   posts: {
     es: [
       post({ id: 'p1', slug: 'informe', title: 'Informe', section: { key: 'noticias', slug: 'noticias' }, alternates: [{ locale: 'en', sectionSlug: 'news', slug: 'report' }] }),
-      post({ id: 'p2', slug: 'solo-espanol', title: 'Solo en español', section: { key: 'noticias', slug: 'noticias' } }),
+      post({ id: 'p2', slug: 'solo-espanol', title: 'Solo en español', section: { key: 'noticias', slug: 'noticias' }, author: null }),
     ],
     en: [post({ id: 'p1', slug: 'report', title: 'Report', section: { key: 'noticias', slug: 'news' }, alternates: [{ locale: 'es', sectionSlug: 'noticias', slug: 'informe' }] })],
   },
@@ -152,6 +152,11 @@ describe('compilación con dos idiomas', () => {
     expect(post).toContain('&lt;script&gt;');
     expect(post).toContain(`href="${MEDIA_URL}/${PDF}"`);
     expect(post).toContain('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  });
+
+  it('muestra el autor solo en los posts que lo tienen', () => {
+    expect(site.read('noticias/informe.html')).toContain('Por Autora de prueba');
+    expect(site.read('noticias/solo-espanol.html')).not.toContain('Por ');
   });
 
   it('un post solo en español no tiene página en inglés y su selector lleva a la sección', () => {

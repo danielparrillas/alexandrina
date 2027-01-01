@@ -113,6 +113,8 @@ export const en: Messages = {
     filterSection: 'Section',
     empty: 'No posts match these filters.',
     section: 'Section',
+    author: 'Author (optional)',
+    authorHint: 'Same in every language. If empty, the site shows no author.',
     cover: 'Cover',
     coverAlt: 'Cover alt text',
     fields: {

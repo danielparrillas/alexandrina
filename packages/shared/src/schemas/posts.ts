@@ -17,10 +17,19 @@ export const postTranslationInputSchema = z.object({
   status: z.enum(POST_STATUSES).default('DRAFT'),
 });
 
+/** Firma opcional, igual en todos los idiomas. Vacía equivale a sin autor. */
+export const postAuthorSchema = z
+  .string()
+  .trim()
+  .max(100)
+  .nullable()
+  .transform((value) => value || null);
+
 export type PostTranslationInput = z.output<typeof postTranslationInputSchema>;
 
 export const postCreateSchema = z.object({
   sectionId: z.string().min(1),
+  author: postAuthorSchema.default(null),
   coverImage: mediaKeySchema.nullable().default(null),
   translations: z
     .partialRecord(localeSchema, postTranslationInputSchema)
@@ -30,6 +39,7 @@ export const postCreateSchema = z.object({
 /** Campos comunes a todos los idiomas. */
 export const postUpdateSchema = z.object({
   sectionId: z.string().min(1),
+  author: postAuthorSchema,
   coverImage: mediaKeySchema.nullable(),
 });
 

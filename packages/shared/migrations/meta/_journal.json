@@ -15,6 +15,13 @@
       "when": 1798742018873,
       "tag": "0001_noisy_drax",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798774798961,
+      "tag": "0002_magical_cargill",
+      "breakpoints": true
     }
   ]
 }

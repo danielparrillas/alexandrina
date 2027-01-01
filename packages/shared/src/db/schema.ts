@@ -135,6 +135,8 @@ export const posts = sqliteTable(
     authorId: text('author_id')
       .notNull()
       .references(() => adminUsers.id, { onDelete: 'restrict' }),
+    /** Firma pública del post, texto libre. Si es null, el sitio no muestra autor. */
+    author: text('author'),
     coverImage: text('cover_image'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

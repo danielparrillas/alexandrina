@@ -138,7 +138,7 @@ export const adminPostsRoutes = new Hono<AppEnv>()
     const now = new Date();
     const anyPublished = entries.some(([, translation]) => translation.status === 'PUBLISHED');
     const statements: BatchItem<'sqlite'>[] = [
-      db.insert(p).values({ id, sectionId: input.sectionId, authorId: c.var.user.id, coverImage: input.coverImage }),
+      db.insert(p).values({ id, sectionId: input.sectionId, authorId: c.var.user.id, author: input.author, coverImage: input.coverImage }),
       ...entries.map(([locale, translation]) =>
         db.insert(t).values({
           postId: id,
@@ -170,10 +170,13 @@ export const adminPostsRoutes = new Hono<AppEnv>()
     }
     await assertCoverImage(db, input.coverImage);
 
-    const changed = input.sectionId !== current.post.sectionId || input.coverImage !== current.post.coverImage;
+    const changed =
+      input.sectionId !== current.post.sectionId ||
+      input.author !== current.post.author ||
+      input.coverImage !== current.post.coverImage;
     const affectsSite = changed && current.translations.some((row) => row.status === 'PUBLISHED');
     await db.batch([
-      db.update(p).set({ sectionId: input.sectionId, coverImage: input.coverImage, updatedAt: new Date() }).where(eq(p.id, current.post.id)),
+      db.update(p).set({ sectionId: input.sectionId, author: input.author, coverImage: input.coverImage, updatedAt: new Date() }).where(eq(p.id, current.post.id)),
       ...(affectsSite ? [markSiteChanged(db)] : []),
     ]);
     return c.json(presentPost(await loadPost(db, current.post.id)));

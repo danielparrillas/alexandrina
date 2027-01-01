@@ -111,6 +111,8 @@ export const es = {
     filterSection: 'Sección',
     empty: 'No hay posts con estos filtros.',
     section: 'Sección',
+    author: 'Autor (opcional)',
+    authorHint: 'Igual en todos los idiomas. Si queda vacío, el sitio no muestra autor.',
     cover: 'Portada',
     coverAlt: 'Texto alternativo de la portada',
     fields: {

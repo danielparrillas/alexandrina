@@ -48,11 +48,10 @@ export const publicPostsRoutes = new Hono<AppEnv>().get('/', queryParams(publicP
       coverAlt: t.coverAlt,
       publishedAt: t.publishedAt,
       updatedAt: t.updatedAt,
-      authorName: schema.adminUsers.name,
+      author: p.author,
     })
     .from(t)
     .innerJoin(p, eq(p.id, t.postId))
-    .innerJoin(schema.adminUsers, eq(schema.adminUsers.id, p.authorId))
     .where(where)
     .orderBy(desc(t.publishedAt), desc(t.id))
     .limit(query.pageSize)
@@ -91,7 +90,7 @@ export const publicPostsRoutes = new Hono<AppEnv>().get('/', queryParams(publicP
       coverAlt: row.coverAlt,
       publishedAt: row.publishedAt,
       updatedAt: row.updatedAt > row.postUpdatedAt ? row.updatedAt : row.postUpdatedAt,
-      author: row.authorName,
+      author: row.author,
       section: { key: section?.key ?? '', slug: section?.slug ?? '' },
       alternates: otherTranslations
         .filter((other) => other.postId === row.postId && other.locale !== locale)

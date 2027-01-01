@@ -43,6 +43,7 @@
   let loaded = $state(false);
   let sections = $state<SectionList['items']>([]);
   let sectionId = $state('');
+  let author = $state('');
   let coverImage = $state<string | null>(null);
   let sectionLocked = $state(false);
   let drafts = $state<Partial<Record<Locale, Draft>>>({});
@@ -86,7 +87,7 @@
   }
 
   function snapshot(): string {
-    return JSON.stringify({ sectionId, coverImage, drafts });
+    return JSON.stringify({ sectionId, author, coverImage, drafts });
   }
 
   const dirty = $derived(loaded && snapshot() !== saved);
@@ -94,6 +95,7 @@
 
   function apply(post: Post) {
     sectionId = post.sectionId;
+    author = post.author ?? '';
     coverImage = post.coverImage;
     sectionLocked = post.sectionLocked;
     const next: Partial<Record<Locale, Draft>> = {};
@@ -212,17 +214,17 @@
             .filter(([, d]) => d && d.title.trim())
             .map(([locale, d]) => [locale, translationBody(d as Draft)]),
         );
-        const created = await unwrap(api.admin.posts.$post({ json: { sectionId, coverImage, translations } }));
+        const created = await unwrap(api.admin.posts.$post({ json: { sectionId, author, coverImage, translations } }));
         saved = snapshot();
         await site.refreshStatus();
         await goto(`/posts/${created.id}`, { replace: true });
         return;
       }
-      const before = JSON.parse(saved) as { sectionId: string; coverImage: string | null; drafts: typeof drafts };
+      const before = JSON.parse(saved) as { sectionId: string; author: string; coverImage: string | null; drafts: typeof drafts };
       let unpublished = false;
       let latest: Post | null = null;
-      if (before.sectionId !== sectionId || before.coverImage !== coverImage) {
-        latest = await unwrap(api.admin.posts[':id'].$put({ param: { id: postId }, json: { sectionId, coverImage } }));
+      if (before.sectionId !== sectionId || before.author !== author || before.coverImage !== coverImage) {
+        latest = await unwrap(api.admin.posts[':id'].$put({ param: { id: postId }, json: { sectionId, author, coverImage } }));
       }
       for (const locale of locales) {
         const d = drafts[locale];
@@ -326,6 +328,11 @@
         {#each sections as section (section.id)}<option value={section.id}>{sectionLabel(section)}</option>{/each}
       </select>
       {#if sectionLocked}<p class="hint">{i18n.t.posts.sectionLocked}</p>{/if}
+    </div>
+    <div class="field">
+      <label for="author">{i18n.t.posts.author}</label>
+      <input id="author" bind:value={author} maxlength="100" aria-invalid={invalid.has('author')} />
+      <p class="hint">{i18n.t.posts.authorHint}</p>
     </div>
     <ImageField label={i18n.t.posts.cover} bind:value={coverImage} />
   </section>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { call, createPost, createSection, errorCode, json, loginAs, sql } from './helpers.ts';
+import { call, createPost, createSection, errorCode, json, loginAs, siteState, sql } from './helpers.ts';
 
 describe('posts públicos', () => {
   it('nunca devuelve borradores ni posts publicados solo en otro idioma', async () => {
@@ -23,6 +23,26 @@ describe('posts públicos', () => {
     const es = await json(call('/public/posts?locale=es'));
     expect(es.items[0].alternates).toEqual([{ locale: 'en', sectionSlug: 'general-en', slug: 'hello' }]);
     expect(es.items[0].section).toEqual({ key: 'general', slug: 'general-es' });
+  });
+
+  it('el autor es opcional y es el que se escribe en el post, no el de la cuenta', async () => {
+    const { cookie } = await loginAs('ADMIN');
+    const sectionId = await createSection(cookie);
+    const post = await createPost(cookie, sectionId, { es: { slug: 'con-autor', status: 'PUBLISHED' } });
+    expect(post.author).toBeNull();
+    const before = await json(call('/public/posts?locale=es'));
+    expect(before.items[0].author).toBeNull();
+
+    await sql('UPDATE site_state SET last_changed_at = NULL').run();
+    const signed = await call(`/admin/posts/${post.id}`, { method: 'PUT', cookie, json: { sectionId, author: '  Redacción  ', coverImage: null } });
+    expect((await json(signed)).author).toBe('Redacción');
+    expect((await json(call('/public/posts?locale=es'))).items[0].author).toBe('Redacción');
+    // Cambia lo que muestra el sitio: queda pendiente de publicar.
+    expect((await siteState()).last_changed_at).not.toBeNull();
+
+    // Vacío equivale a quitar la firma.
+    await call(`/admin/posts/${post.id}`, { method: 'PUT', cookie, json: { sectionId, author: '   ', coverImage: null } });
+    expect((await json(call('/public/posts?locale=es'))).items[0].author).toBeNull();
   });
 
   it('exige un idioma activo', async () => {
@@ -61,7 +81,7 @@ describe('slugs', () => {
     });
     expect(await errorCode(rename)).toBe('SLUG_LOCKED');
 
-    const move = await call(`/admin/posts/${post.id}`, { method: 'PUT', cookie, json: { sectionId: other, coverImage: null } });
+    const move = await call(`/admin/posts/${post.id}`, { method: 'PUT', cookie, json: { sectionId: other, author: null, coverImage: null } });
     expect(await errorCode(move)).toBe('SECTION_LOCKED');
   });
 });
