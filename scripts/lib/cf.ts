@@ -75,29 +75,68 @@ type RawResult = {
   results?: { columns: string[]; rows: unknown[][] };
 };
 
-/** Ejecuta sentencias en lote con `cf d1 raw` y devuelve las filas de cada una. */
+/**
+ * Tope para el lote de un solo `cf d1 raw`. El lote viaja como argumento y
+ * Windows corta la línea de comandos hacia los 32 767 caracteres; al escaparlo,
+ * Node añade una barra por cada comilla o barra. Se deja margen para el resto.
+ */
+const MAX_BATCH_ARG = 24_000;
+
+function argLength(value: string): number {
+  return value.length + (value.match(/["\\]/g)?.length ?? 0);
+}
+
+/**
+ * Ejecuta sentencias en lote con `cf d1 raw` y devuelve las filas de cada una.
+ * Un lote que no cabe en la línea de comandos se envía en varias llamadas, en
+ * orden; cada llamada es atómica, pero el conjunto no: si una falla, las
+ * anteriores ya quedaron aplicadas.
+ */
 export async function d1(target: Target, statements: Statement[]): Promise<Row[][]> {
-  if (statements.length === 0) return [];
   const batch = statements.map(({ sql, params }) => ({
     sql,
     params: (params ?? []).map((value) =>
       typeof value === 'boolean' ? (value ? '1' : '0') : String(value),
     ),
   }));
-  const output = await runCf(
-    ['d1', 'raw', databaseId(target), '--batch', JSON.stringify(batch)],
-    target,
-    { capture: true },
-  );
-  const start = output.indexOf('[');
-  const results = JSON.parse(output.slice(start)) as RawResult[];
-  return results.map((result, index) => {
-    if (!result.success) throw new Error(`Falló la sentencia ${index + 1}: ${statements[index]?.sql}`);
-    const columns = result.results?.columns ?? [];
-    return (result.results?.rows ?? []).map((row) =>
-      Object.fromEntries(columns.map((column, i) => [column, row[i]])),
+
+  const chunks: (typeof batch)[] = [];
+  let chunk: typeof batch = [];
+  let size = 2;
+  for (const [index, item] of batch.entries()) {
+    const length = argLength(JSON.stringify(item)) + 1;
+    if (length + 2 > MAX_BATCH_ARG) {
+      throw new Error(`La sentencia ${index + 1} no cabe en la línea de comandos (${length} caracteres): ${item.sql.slice(0, 80)}`);
+    }
+    if (chunk.length > 0 && size + length > MAX_BATCH_ARG) {
+      chunks.push(chunk);
+      chunk = [];
+      size = 2;
+    }
+    chunk.push(item);
+    size += length;
+  }
+  if (chunk.length > 0) chunks.push(chunk);
+
+  const rows: Row[][] = [];
+  for (const part of chunks) {
+    const output = await runCf(
+      ['d1', 'raw', databaseId(target), '--batch', JSON.stringify(part)],
+      target,
+      { capture: true },
     );
-  });
+    const start = output.indexOf('[');
+    const results = JSON.parse(output.slice(start)) as RawResult[];
+    for (const result of results) {
+      const index = rows.length;
+      if (!result.success) throw new Error(`Falló la sentencia ${index + 1}: ${statements[index]?.sql}`);
+      const columns = result.results?.columns ?? [];
+      rows.push(
+        (result.results?.rows ?? []).map((row) => Object.fromEntries(columns.map((column, i) => [column, row[i]]))),
+      );
+    }
+  }
+  return rows;
 }
 
 export async function d1Query(target: Target, sql: string, params: Statement['params'] = []): Promise<Row[]> {
