@@ -4,10 +4,12 @@
   import { api, mediaUrl, unwrap } from '#lib/api.ts';
   import ImageField from '#lib/components/ImageField.svelte';
   import LocaleTabs from '#lib/components/LocaleTabs.svelte';
+  import SitePreview from '#lib/components/SitePreview.svelte';
   import { errorText, invalidFields } from '#lib/errors.ts';
   import { i18n, localeName } from '#lib/i18n.svelte.ts';
   import { session } from '#lib/session.svelte.ts';
   import { site } from '#lib/site.svelte.ts';
+  import { adjustedTextColor, previewSections } from '#lib/site-preview.ts';
   import { toast } from '#lib/toast/toast.svelte.ts';
 
   const LOCALIZED = ['siteName', 'shortName', 'tagline', 'badge', 'description', 'footerText'] as const;
@@ -41,6 +43,7 @@
   let error = $state('');
   let invalid = $state<Set<string>>(new Set());
   let busy = $state(false);
+  let sections = $state<Parameters<typeof previewSections>[0]>([]);
 
   const timeZones = ['UTC', ...Intl.supportedValuesOf('timeZone').filter((zone) => zone !== 'UTC')];
 
@@ -94,7 +97,8 @@
 
   async function load() {
     try {
-      const result = await unwrap(api.admin.settings.$get());
+      const [result, sectionList] = await Promise.all([unwrap(api.admin.settings.$get()), unwrap(api.admin.sections.$get())]);
+      sections = sectionList.items;
       form = toForm(result.settings as SiteSettings);
       savedLocales = [...result.settings.enabledLocales];
       firstPublished = result.firstPublished;
@@ -139,19 +143,14 @@
     if (!form.enabledLocales.includes(active)) active = form.defaultLocale;
   }
 
-  /** Relación de contraste WCAG del color con texto blanco. */
-  function contrastWithWhite(hex: string): number {
-    const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
-    const [r = 0, g = 0, b = 0] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return 1.05 / (luminance + 0.05);
-  }
-
   const tabs = $derived(form ? LOCALE_CODES.filter((code) => form?.enabledLocales.includes(code)) : []);
   const missingIn = (locale: Locale) =>
     form ? LOCALIZED.some((field) => form?.[field][form.defaultLocale]?.trim() && !form[field][locale]?.trim()) : false;
-  const primaryContrast = $derived(form && /^#[0-9a-f]{6}$/i.test(form.colorPrimary) ? contrastWithWhite(form.colorPrimary) : 21);
-  const accentContrast = $derived(form && /^#[0-9a-f]{6}$/i.test(form.colorAccent) ? contrastWithWhite(form.colorAccent) : 21);
+  const colorNotes = $derived({
+    colorPrimary: form ? adjustedTextColor(form.colorPrimary) : null,
+    colorAccent: form ? adjustedTextColor(form.colorAccent) : null,
+  });
+  const previewSectionNames = $derived(form ? previewSections(sections, active, form.defaultLocale) : []);
   const previewName = $derived(form ? (form.siteName[active] || form.siteName[form.defaultLocale] || '') : '');
   const previewTagline = $derived(form ? (form.tagline[active] || form.tagline[form.defaultLocale] || '') : '');
   const previewBadge = $derived(form ? (form.badge[active] || form.badge[form.defaultLocale] || '') : '');
@@ -168,14 +167,17 @@
   <form onsubmit={save}>
     <section class="card">
       <h2>{i18n.t.settings.preview}</h2>
-      <div class="preview" style:background={form.colorPrimary}>
-        {#if form.logo}<img src={mediaUrl(form.logo)} alt="" />{/if}
-        <div>
-          <strong>{previewName}</strong>
-          {#if previewTagline}<span>{previewTagline}</span>{/if}
-        </div>
-        {#if previewBadge}<span class="preview-badge" style:background={form.colorAccent}>{previewBadge}</span>{/if}
-      </div>
+      <SitePreview
+        name={previewName}
+        tagline={previewTagline}
+        badge={previewBadge}
+        logoUrl={form.logo ? mediaUrl(form.logo) : null}
+        colorPrimary={form.colorPrimary}
+        colorAccent={form.colorAccent}
+        locales={tabs}
+        locale={active}
+        sections={previewSectionNames}
+      />
     </section>
 
     <section class="card">
@@ -203,8 +205,8 @@
     <section class="card">
       <h2>{i18n.t.settings.groups.colors}</h2>
       <div class="grid-2">
-        {@render colorField('colorPrimary', primaryContrast)}
-        {@render colorField('colorAccent', accentContrast)}
+        {@render colorField('colorPrimary')}
+        {@render colorField('colorAccent')}
       </div>
     </section>
 
@@ -357,7 +359,7 @@
   {/if}
 {/snippet}
 
-{#snippet colorField(field: 'colorPrimary' | 'colorAccent', contrast: number)}
+{#snippet colorField(field: 'colorPrimary' | 'colorAccent')}
   {#if form}
     <div class="field">
       <label for={field}>{i18n.t.settings.fields[field]}</label>
@@ -365,41 +367,14 @@
         <input type="color" bind:value={form[field]} aria-label={i18n.t.settings.fields[field]} />
         <input id={field} class="grow" bind:value={form[field]} maxlength="7" aria-invalid={invalid.has(field)} />
       </div>
-      {#if contrast < 4.5}
-        <p class="hint warn">{i18n.t.settings.lowContrast(contrast.toFixed(1))}</p>
+      {#if colorNotes[field]}
+        <p class="hint warn">{i18n.t.settings.textColorAdjusted(colorNotes[field].ratio, colorNotes[field].color)}</p>
       {/if}
     </div>
   {/if}
 {/snippet}
 
 <style>
-  .preview {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 1.25rem;
-    border-radius: 6px;
-    color: #fff;
-  }
-  .preview img {
-    max-height: 40px;
-    max-width: 120px;
-    object-fit: contain;
-    background: rgb(255 255 255 / 0.9);
-    border-radius: 4px;
-    padding: 2px;
-  }
-  .preview div {
-    display: grid;
-    flex: 1;
-    min-width: 12rem;
-  }
-  .preview-badge {
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    font-size: 0.85rem;
-  }
   fieldset {
     border: none;
     padding: 0;

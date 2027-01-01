@@ -8,7 +8,8 @@
     "./schemas": "./src/schemas/index.ts",
     "./markdown": "./src/markdown.ts",
     "./locales": "./src/locales.ts",
-    "./icons": "./src/icons.ts"
+    "./icons": "./src/icons.ts",
+    "./colors": "./src/colors.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

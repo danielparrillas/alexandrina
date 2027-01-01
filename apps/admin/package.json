@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "6.0.3",
     "@lucide/svelte": "1.98.0",
     "@repo/shared": "workspace:*",
     "hono": "catalog:",

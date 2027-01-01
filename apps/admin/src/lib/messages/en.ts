@@ -342,7 +342,8 @@ export const en: Messages = {
     },
     addLink: 'Add network',
     preview: 'Header preview',
-    lowContrast: (ratio: string) => `Contrast ${ratio}:1 with white text. At least 4.5:1 is recommended for readability.`,
+    textColorAdjusted: (ratio: string, color: string) =>
+      `As text on the site's background, this color has a contrast of ${ratio}:1. In links and kickers the site will use a darker shade (${color}) to reach 4.5:1.`,
     defaultLocaleLocked: "The default language doesn't change after the first publication, since every address would change.",
     missingSections: (language: string, sections: string) =>
       `To activate ${language}, add the translation of these sections: ${sections}.`,

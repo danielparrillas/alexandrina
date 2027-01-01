@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, MIN_CONTRAST, PAPER, readableColor, textOn, themeVariables } from '../src/lib/colors.ts';
+import { contrast, MIN_CONTRAST, PAPER, readableColor, textOn, themeVariables } from '../src/colors.ts';
 
 const WHITE = '#FFFFFF';
 const SAMPLES = ['#777777', '#7F7F7F', '#8A8A8A', '#6B7280', '#2563EB', '#FACC15', '#FFFFFF', '#000000', '#64748B', '#22C55E', '#F97316', '#0F766E', '#E11D48', '#A3E635', '#808080'];

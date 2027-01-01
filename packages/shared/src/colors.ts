@@ -1,7 +1,7 @@
 /** Contraste WCAG: el sitio exige al menos 4.5:1 para el texto. */
 export const MIN_CONTRAST = 4.5;
 
-/** Fondo de las páginas (`--paper` en global.css): los colores de texto se calculan contra él. */
+/** Fondo de las páginas del sitio (`--paper` en apps/web/src/styles/global.css): los colores de texto se calculan contra él. */
 export const PAPER = '#FBF9F4';
 
 const DARK_TEXT = '#111827';

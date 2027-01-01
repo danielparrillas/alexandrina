@@ -341,8 +341,8 @@ export const es = {
     },
     addLink: 'Agregar red',
     preview: 'Vista previa del encabezado',
-    lowContrast: (ratio: string) =>
-      `Contraste ${ratio}:1 con texto blanco. Se recomienda al menos 4.5:1 para que se lea bien.`,
+    textColorAdjusted: (ratio: string, color: string) =>
+      `Como texto sobre el fondo del sitio, este color tiene un contraste de ${ratio}:1. En enlaces y antetítulos el sitio usará un tono más oscuro (${color}) para llegar a 4.5:1.`,
     defaultLocaleLocked: 'El idioma principal no cambia después de la primera publicación, porque cambiaría todas las direcciones.',
     missingSections: (language: string, sections: string) =>
       `Para activar ${language}, agrega la traducción de estas secciones: ${sections}.`,

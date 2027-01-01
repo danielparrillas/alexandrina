@@ -2,7 +2,7 @@
    Newsreader (--font-serif, la define Astro) para titulares y textos. La sans del
    sistema queda para la navegación y los datos (sección, fecha, autor).
    Los colores de marca llegan como variables en <body>: --primary, --on-primary,
-   --primary-text, --accent, --on-accent y --accent-text (ver lib/colors.ts); el
+   --primary-text, --accent, --on-accent y --accent-text (ver @repo/shared/colors); el
    color de marca se usa como acento, nunca como fondo de página. */
 
 *,
@@ -12,7 +12,7 @@
 }
 
 :root {
-  /* Debe coincidir con PAPER en lib/colors.ts: los colores de texto se calculan contra él. */
+  /* Debe coincidir con PAPER en @repo/shared/colors: los colores de texto se calculan contra él. */
   --paper: #fbf9f4;
   --paper-deep: #f2eee4;
   --ink: #1f1c18;
